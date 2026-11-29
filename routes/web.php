@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\FloorMapController;
 use App\Http\Controllers\LostItemController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoomReportController;
@@ -11,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [CatalogController::class, 'index'])->name('home');
 Route::get('/classes', [CatalogController::class, 'index'])->name('classes');
 Route::get('/rooms', [CatalogController::class, 'rooms'])->name('rooms');
+Route::get('/map', [FloorMapController::class, 'index'])->name('floor-map.index');
 Route::get('/lost-items', [LostItemController::class, 'index'])->name('lost-items.index');
 
 Route::middleware('guest')->group(function () {
@@ -91,6 +94,7 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('id')
         ->name('reports.destroy');
 
+
     Route::get('/profile', [ProfileController::class, 'show'])
         ->name('profile.show');
 
@@ -99,4 +103,30 @@ Route::middleware('auth')->group(function () {
 
     Route::put('/profile', [ProfileController::class, 'update'])
         ->name('profile.update');
+
+    Route::get('/assignments', [AssignmentController::class, 'index'])
+        ->name('assignments.index');
+
+    Route::get('/assignments/create', [AssignmentController::class, 'create'])
+        ->name('assignments.create');
+
+    Route::post('/assignments', [AssignmentController::class, 'store'])
+        ->name('assignments.store');
+
+    Route::get('/assignments/{id}/edit', [AssignmentController::class, 'edit'])
+        ->whereNumber('id')
+        ->name('assignments.edit');
+
+    Route::put('/assignments/{id}', [AssignmentController::class, 'update'])
+        ->whereNumber('id')
+        ->name('assignments.update');
+
+    Route::patch('/assignments/{id}/status', [AssignmentController::class, 'updateStatus'])
+        ->whereNumber('id')
+        ->name('assignments.status');
+
+    Route::delete('/assignments/{id}', [AssignmentController::class, 'destroy'])
+        ->whereNumber('id')
+        ->name('assignments.destroy');
+
 });
