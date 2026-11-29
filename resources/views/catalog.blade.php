@@ -1,6 +1,6 @@
 @extends('layout')
 
-@section('title', 'Jadwal Kelas')
+@section('title', 'Jadwal kelas')
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/catalog.css') }}">
@@ -12,8 +12,9 @@
     <div>
         <p class="kicker">Fakultas Ilmu Komputer · Gedung F &amp; G</p>
         <h1>{{ $replacement ? 'Ganti pilihan kelas' : 'Jadwal perkuliahan' }}</h1>
-        <p>Cari mata kuliah dan tambahkan sesi pilihan ke jadwal pribadi Anda.</p>
+        <p>Cari jadwal resmi berdasarkan mata kuliah, ruang, atau dosen.</p>
     </div>
+    <a class="button secondary" href="{{ route('rooms') }}">Cek ketersediaan ruang</a>
 </header>
 
 @if($replacement)
@@ -55,8 +56,12 @@
                 @endforeach
             </select>
         </label>
-        <button type="submit" class="button">Terapkan</button>
-        <a class="link" href="{{ route('classes', $replacement ? ['replace' => $replacement->id] : []) }}">Reset</a>
+        <div class="filter-actions">
+            <button type="submit" class="button">Terapkan</button>
+            @if(request()->anyFilled(['q', 'day', 'building', 'program']))
+                <a class="link" href="{{ route('classes', $replacement ? ['replace' => $replacement->id] : []) }}">Reset filter</a>
+            @endif
+        </div>
     </form>
 </section>
 
@@ -65,18 +70,24 @@
     <span class="muted">{{ number_format($classes->total(), 0, ',', '.') }} sesi ditemukan</span>
 </div>
 
-<div class="catalog-list">
+@guest
+    <p class="catalog-guest"><a href="{{ route('login') }}">Masuk</a> untuk menyimpan kelas ke jadwal pribadi.</p>
+@endguest
+
+<div @class(['catalog-list', 'with-actions' => auth()->check()])>
     <div class="column-head" aria-hidden="true">
         <span>Hari &amp; waktu (WIB)</span>
         <span>Mata kuliah</span>
         <span>Ruang / kelas</span>
-        <span>Jadwal pribadi</span>
+        @auth
+            <span>Jadwal pribadi</span>
+        @endauth
     </div>
     @forelse($classes as $class)
         <article class="catalog-row card">
             <div class="slot">
                 <strong>{{ $days[$class->weekday] }}</strong>
-                <span>{{ $class->start_time }}–{{ $class->end_time }}</span>
+                <span>{{ $class->start_time }}–{{ $class->end_time }} WIB</span>
             </div>
             <div class="subject">
                 <h3>{{ $class->title }}</h3>
@@ -89,7 +100,7 @@
             </div>
             @auth
                 @if(in_array($class->id, $selected) && (!$replacement || $replacement->course_session_id !== $class->id))
-                    <span class="saved">✓ Sudah ditambahkan</span>
+                    <span class="saved">Sudah ditambahkan</span>
                 @else
                     <form method="post" action="{{ $replacement ? route('timetable.update', $replacement->id) : route('timetable.store') }}">
                         @csrf
@@ -98,12 +109,10 @@
                         @endif
                         <input type="hidden" name="course_session_id" value="{{ $class->id }}">
                         <button class="button secondary wide" type="submit">
-                            {{ $replacement ? 'Pilih sebagai pengganti' : '+ Tambah ke jadwal' }}
+                            {{ $replacement ? 'Pilih pengganti' : 'Tambah ke jadwal' }}
                         </button>
                     </form>
                 @endif
-            @else
-                <a class="button secondary wide" href="{{ route('login') }}">Masuk untuk tambah</a>
             @endauth
         </article>
     @empty
@@ -118,11 +127,11 @@
     @if($classes->previousPageUrl())
         <a class="button secondary" href="{{ $classes->previousPageUrl() }}">← Sebelumnya</a>
     @endif
-    <span>Halaman {{ $classes->currentPage() }} / {{ $classes->lastPage() }}</span>
+    <span>Halaman {{ $classes->currentPage() }} dari {{ $classes->lastPage() }}</span>
     @if($classes->hasMorePages())
         <a class="button secondary" href="{{ $classes->nextPageUrl() }}">Berikutnya →</a>
     @endif
 </nav>
 
-<p class="footnote">Sumber: jadwal yang diberikan pada project DPSI. Tampilan mengasumsikan pengulangan mingguan; hari libur, ujian, dan perubahan semester belum diterapkan.</p>
+<p class="footnote">Sumber: data jadwal proyek DPSI. Jadwal berulang setiap minggu. Libur, ujian, dan perubahan semester belum tercakup.</p>
 @endsection

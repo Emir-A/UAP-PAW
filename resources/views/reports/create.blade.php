@@ -5,7 +5,7 @@
     Laporkan kerusakan atau masalah pada ruang perkuliahan.
 @endsection
 @section('content')
-<section class="panel">
+<section class="panel report-form">
     <form
         method="POST"
         action="{{ route('reports.store') }}"
@@ -20,7 +20,7 @@
                 list="room-options"
                 value="{{ old('room') }}"
                 maxlength="50"
-                placeholder="Contoh: GKB 1.1"
+                placeholder="Contoh: F3.1"
                 required>
             <datalist id="room-options">
                 @foreach($rooms as $room)
@@ -53,7 +53,7 @@
                 name="title"
                 value="{{ old('title') }}"
                 maxlength="150"
-                placeholder="Contoh: Item tidak berfungsi"
+                placeholder="Contoh: Proyektor tidak menyala"
                 required>
             @error('title')
             <p class="field-error">{{ $message }}</p>
@@ -83,12 +83,10 @@
             <p class="field-error">{{ $message }}</p>
             @enderror
         </div>
-        <button type="submit" class="button">
-            Kirim laporan
-        </button>
+        <div class="form-actions">
+            <button type="submit" class="button">Kirim laporan</button>
+            <a class="button quiet" href="{{ route('reports.index') }}">Kembali ke daftar laporan</a>
+        </div>
     </form>
-    <p>
-        <a href="{{ route('reports.index') }}">Kembali ke daftar laporan</a>
-    </p>
 </section>
 @endsection

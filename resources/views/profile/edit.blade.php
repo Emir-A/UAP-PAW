@@ -8,7 +8,7 @@
 @endsection
 
 @section('content')
-<section class="panel">
+<section class="panel profile-panel">
     <form method="POST" action="{{ route('profile.update') }}">
         @csrf
         @method('PUT')
@@ -115,13 +115,10 @@
                 maxlength="128">
         </div>
 
-        <button type="submit" class="button">
-            Simpan perubahan
-        </button>
+        <div class="form-actions">
+            <button type="submit" class="button">Simpan perubahan</button>
+            <a class="button quiet" href="{{ route('profile.show') }}">Batal</a>
+        </div>
     </form>
-
-    <p>
-        <a href="{{ route('profile.show') }}">Batal</a>
-    </p>
 </section>
 @endsection

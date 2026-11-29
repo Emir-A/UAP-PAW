@@ -5,12 +5,8 @@
     Riwayat laporan yang pernah Anda kirim.
 @endsection
 @section('content')
-<section class="panel">
-    <p>
-        <a class="button" href="{{ route('reports.create') }}">
-            + Buat laporan
-        </a>
-    </p>
+<a class="button" href="{{ route('reports.create') }}">Buat laporan</a>
+<section class="panel report-list" aria-label="Daftar laporan ruangan">
     @forelse($reports as $report)
     <article class="report-item">
         <h2>
@@ -25,19 +21,17 @@
         <p>
             Status: <strong>{{ $report->statusLabel() }}</strong>
         </p>
-        <p>
-            <a href="{{ route('reports.edit', $report->id) }}">Ubah</a>
-            ·
+        <div class="form-actions">
+            <a class="button quiet" href="{{ route('reports.edit', $report->id) }}">Ubah</a>
             <form
                 method="POST"
                 action="{{ route('reports.destroy', $report->id) }}"
-                style="display:inline"
                 onsubmit="return confirm('Hapus laporan ini?')">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="button">Hapus</button>
+                <button type="submit" class="button quiet danger">Hapus</button>
             </form>
-        </p>
+        </div>
     </article>
     @empty
     <p class="text-muted">Belum ada laporan yang dikirim.</p>

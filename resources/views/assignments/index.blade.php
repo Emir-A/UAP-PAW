@@ -10,15 +10,14 @@
 <div class="task-page">
     <div class="task-heading">
         <div>
-            <p class="task-eyebrow">MANAJEMEN PERKULIAHAN · PRIBADI</p>
             <h1>Tugas kuliah</h1>
             <p class="task-muted">
-                Catat tugas kuliah, tenggat waktu, dan status pengerjaannya. Tugas diurutkan otomatis dari tenggat terdekat.
+                Catat tenggat dan pantau pengerjaan tugas.
             </p>
         </div>
 
         <a class="button" href="{{ route('assignments.create') }}">
-            + Tambah tugas
+            Tambah tugas
         </a>
     </div>
 
@@ -63,13 +62,15 @@
             </label>
 
             <button type="submit" class="button">Terapkan</button>
-            <a class="task-reset" href="{{ route('assignments.index') }}">Reset</a>
+            @if(request()->anyFilled(['q', 'status']))
+                <a class="task-reset" href="{{ route('assignments.index') }}">Reset filter</a>
+            @endif
         </form>
     </section>
 
     <div class="task-section-title">
         <h2>Daftar tugas</h2>
-        <span class="task-muted">{{ $assignments->count() }} tugas ditampilkan · urut tenggat terdekat</span>
+        <span class="task-muted">{{ $assignments->count() }} tugas · Tenggat terdekat dulu</span>
     </div>
 
     @forelse($assignments as $assignment)

@@ -29,7 +29,7 @@ $days = [
         </div>
 
         <a class="button" href="{{ route('classes') }}">
-            + Tambah kelas
+            Tambah kelas
         </a>
     </div>
 
@@ -101,13 +101,9 @@ $days = [
             <path d="M5 3h14v18l-7-4-7 4z" />
         </svg>
 
-        <h2>Mulai susun jadwal Anda</h2>
+        <h2>Jadwal pribadi masih kosong</h2>
 
-        <p>Tambahkan kelas anda di semester ini.</p>
-
-        <a class="button" href="{{ route('classes') }}">
-            Buka jadwal kelas →
-        </a>
+        <p>Pilih sesi dari jadwal perkuliahan.</p>
     </div>
     @endforelse
 </div>

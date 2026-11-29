@@ -10,16 +10,16 @@
 <div class="lost-page">
     <div class="lost-heading">
         <div>
-            <p class="lost-eyebrow">GEDUNG F &amp; G · FILKOM</p>
+            <p class="lost-eyebrow">FILKOM · Gedung F &amp; G</p>
             <h1>Laporan barang hilang</h1>
             <p class="lost-muted">
-                Laporkan barang hilang atau tertinggal di sekitar ruang perkuliahan beserta lokasi dan ciri-cirinya.
+                Cari laporan atau laporkan barang yang tertinggal di ruang kuliah.
             </p>
         </div>
 
         @auth
             <a class="button" href="{{ route('lost-items.create') }}">
-                + Buat laporan
+                Buat laporan
             </a>
         @else
             <a class="button" href="{{ route('login') }}">
@@ -49,7 +49,9 @@
             </label>
 
             <button type="submit" class="button">Terapkan</button>
-            <a class="lost-reset" href="{{ route('lost-items.index') }}">Reset</a>
+            @if(request()->anyFilled(['q', 'status']))
+                <a class="lost-reset" href="{{ route('lost-items.index') }}">Reset filter</a>
+            @endif
         </form>
     </section>
 
@@ -70,7 +72,7 @@
             <div class="lost-body">
                 <div class="lost-top">
                     <span class="lost-badge {{ $item->status === 'ditemukan' ? 'found' : 'missing' }}">
-                        {{ $item->status === 'ditemukan' ? '✓ Sudah ditemukan' : 'Masih dicari' }}
+                        {{ $item->status === 'ditemukan' ? 'Sudah ditemukan' : 'Masih dicari' }}
                     </span>
 
                     <span class="lost-location">
@@ -96,7 +98,7 @@
                             @csrf
                             @method('PATCH')
                             <button type="submit" class="button lost-success">
-                                ✓ Tandai selesai
+                                Tandai ditemukan
                             </button>
                         </form>
                     @endif
@@ -118,12 +120,7 @@
     @empty
         <div class="panel lost-empty">
             <h2>Belum ada laporan barang hilang</h2>
-            <p class="lost-muted">Jika Anda kehilangan atau menemukan barang tertinggal di ruang kelas, tambahkan laporan baru.</p>
-            @auth
-                <a class="button" href="{{ route('lost-items.create') }}">
-                    + Buat laporan pertama
-                </a>
-            @endauth
+            <p class="lost-muted">Laporan barang hilang akan muncul di sini.</p>
         </div>
     @endforelse
 </div>

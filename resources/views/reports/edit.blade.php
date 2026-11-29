@@ -8,7 +8,7 @@
 @endsection
 
 @section('content')
-<section class="panel">
+<section class="panel report-form">
     <form
         method="POST"
         action="{{ route('reports.update', $report->id) }}"
@@ -117,13 +117,10 @@
             @enderror
         </div>
 
-        <button type="submit" class="button">
-            Simpan perubahan
-        </button>
+        <div class="form-actions">
+            <button type="submit" class="button">Simpan perubahan</button>
+            <a class="button quiet" href="{{ route('reports.index') }}">Batal</a>
+        </div>
     </form>
-
-    <p>
-        <a href="{{ route('reports.index') }}">Batal</a>
-    </p>
 </section>
 @endsection

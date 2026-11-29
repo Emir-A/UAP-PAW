@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>@yield('title', 'Beranda') | Room Availability Checker</title>
+    <title>@yield('title', 'Beranda') | Backroom</title>
 
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     @stack('styles')
@@ -22,7 +22,10 @@
                 Backroom
             </a>
 
-            <nav aria-label="Navigasi utama">
+            <button type="button" class="menu-toggle" aria-controls="site-nav" aria-expanded="false" hidden>
+                Menu
+            </button>
+            <nav class="site-nav" id="site-nav" aria-label="Navigasi utama">
                 <a
                     href="{{ route('classes') }}"
                     @if(request()->routeIs('home', 'classes'))
@@ -47,7 +50,7 @@
                     aria-current="page"
                     @endif
                     >
-                    Map per lantai
+                    Denah lantai
                 </a>
 
                 <a
@@ -60,7 +63,9 @@
                 </a>
 
                 @guest
-                <a href="{{ route('login') }}">Masuk</a>
+                <a href="{{ route('login') }}" @if(request()->routeIs('login', 'register')) aria-current="page" @endif>
+                    Masuk
+                </a>
                 @endguest
 
                 @auth
@@ -103,7 +108,7 @@
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
 
-                    <button type="submit" class="button">
+                    <button type="submit" class="button sign-out">
                         Keluar
                     </button>
                 </form>
@@ -133,19 +138,32 @@
         </div>
         @endif
 
-        @unless(request()->routeIs('login', 'register'))
+        @hasSection('heading')
         <header class="page-heading">
-            <h1>@yield('heading', 'Beranda')</h1>
+            <h1>@yield('heading')</h1>
 
             @hasSection('description')
             <p>@yield('description')</p>
             @endif
         </header>
-        @endunless
+        @endif
 
         @yield('content')
 
     </main>
+    <script>
+        const menuToggle = document.querySelector('.menu-toggle');
+        menuToggle.hidden = false;
+        menuToggle.addEventListener('click', () => {
+            menuToggle.setAttribute('aria-expanded', menuToggle.getAttribute('aria-expanded') === 'false');
+        });
+        menuToggle.closest('.site-header').addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && menuToggle.offsetWidth && menuToggle.getAttribute('aria-expanded') === 'true') {
+                menuToggle.setAttribute('aria-expanded', 'false');
+                menuToggle.focus();
+            }
+        });
+    </script>
 </body>
 
 </html>

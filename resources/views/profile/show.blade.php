@@ -8,8 +8,8 @@
 @endsection
 
 @section('content')
-<section class="panel">
-    <dl>
+<section class="panel profile-panel">
+    <dl class="profile-details">
         <div>
             <dt class="text-muted">Nama lengkap</dt>
             <dd>{{ $user->name }}</dd>
@@ -31,10 +31,6 @@
         </div>
     </dl>
 
-    <p>
-        <a class="button" href="{{ route('profile.edit') }}">
-            Ubah profil
-        </a>
-    </p>
+    <a class="button" href="{{ route('profile.edit') }}">Ubah profil</a>
 </section>
 @endsection
