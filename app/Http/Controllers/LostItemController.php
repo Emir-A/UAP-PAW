@@ -46,7 +46,8 @@ class LostItemController extends Controller
 
     public function edit(Request $request, int $id)
     {
-        $item = LostItem::findOrFail($id);
+        $item = LostItem::where('user_id', $request->user()->id)
+            ->findOrFail($id);
 
         return view('lost-items.form', [
             'item' => $item,
@@ -56,14 +57,16 @@ class LostItemController extends Controller
 
     public function update(Request $request, int $id)
     {
-        $item = LostItem::findOrFail($id);
+        $item = LostItem::where('user_id', $request->user()->id)
+            ->findOrFail($id);
 
         return $this->save($request, $item);
     }
 
-    public function markFound(int $id)
+    public function markFound(Request $request, int $id)
     {
-        $item = LostItem::findOrFail($id);
+        $item = LostItem::where('user_id', $request->user()->id)
+            ->findOrFail($id);
         $item->update(['status' => 'ditemukan']);
 
         return redirect()
@@ -71,9 +74,10 @@ class LostItemController extends Controller
             ->with('status', 'Laporan barang ditandai selesai (barang sudah ditemukan).');
     }
 
-    public function destroy(int $id)
+    public function destroy(Request $request, int $id)
     {
-        $item = LostItem::findOrFail($id);
+        $item = LostItem::where('user_id', $request->user()->id)
+            ->findOrFail($id);
 
         if ($item->photo_path && file_exists(public_path($item->photo_path))) {
             @unlink(public_path($item->photo_path));
