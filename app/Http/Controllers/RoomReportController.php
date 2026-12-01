@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\CourseSession;
 use App\Models\RoomReport;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -132,9 +134,18 @@ class RoomReportController extends Controller
 
     private function rooms()
     {
-        return CourseSession::query()
+        $sessionRooms = CourseSession::query()
             ->distinct()
-            ->orderBy('room')
             ->pluck('room');
+
+        $masterRooms = Schema::hasTable('rooms')
+            ? DB::table('rooms')->pluck('code')
+            : collect();
+
+        return $masterRooms
+            ->merge($sessionRooms)
+            ->unique()
+            ->sort(SORT_NATURAL)
+            ->values();
     }
 }
