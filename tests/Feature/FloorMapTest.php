@@ -9,6 +9,23 @@ class FloorMapTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_room_directory_links_to_the_selected_room_and_time(): void
+    {
+        $this->seed();
+
+        $mapUrl = route('floor-map.index', ['floor' => 'F3', 'room' => 'F3.9a', 'day' => 1, 'time' => '11:00']);
+
+        $this->get('/rooms?building=F&day=1&time=11:00')
+            ->assertOk()
+            ->assertSee('href="'.e($mapUrl).'"', false)
+            ->assertDontSee('room=F3.10', false)
+            ->assertDontSee('floor=F11', false);
+
+        $this->get($mapUrl)->assertOk()
+            ->assertViewHas('initialRoom', 'F3.9a')
+            ->assertViewHas('time', '11:00');
+    }
+
     public function test_room_without_a_panorama_still_has_its_schedule(): void
     {
         $this->seed();

@@ -64,6 +64,13 @@ $days = [
             <div class="timetable-actions">
                 <a
                     class="button timetable-secondary"
+                    href="{{ route('assignments.create', ['timetable_entry' => $entry->id]) }}"
+                    aria-label="Tambah tugas untuk {{ $class->title }}">
+                    Tambah tugas
+                </a>
+
+                <a
+                    class="button timetable-secondary"
                     href="{{ route('timetable.edit', $entry->id) }}"
                     aria-label="Ganti kelas {{ $class->title }}">
                     Ganti kelas

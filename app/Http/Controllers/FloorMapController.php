@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 class FloorMapController extends Controller
 {
-    private function getFloorLayouts(): array
+    private static function getFloorLayouts(): array
     {
         return [
             'F2' => [
@@ -155,6 +155,18 @@ class FloorMapController extends Controller
         ];
     }
 
+    public static function mappedRoomFloors(): array
+    {
+        $floors = [];
+        foreach (self::getFloorLayouts() as $key => $layout) {
+            foreach (array_merge($layout['wing_north'], $layout['wing_south']) as $code) {
+                $floors[$code] = $key;
+            }
+        }
+
+        return $floors;
+    }
+
     public function index(Request $request)
     {
         if ($request->boolean('embed')) {
@@ -170,7 +182,7 @@ class FloorMapController extends Controller
             'time' => ['nullable', 'date_format:H:i'],
         ]);
 
-        $layouts = $this->getFloorLayouts();
+        $layouts = self::getFloorLayouts();
         $now = now('Asia/Jakarta');
 
         $floorKey = array_key_exists($validated['floor'] ?? '', $layouts)

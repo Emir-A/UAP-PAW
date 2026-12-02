@@ -85,6 +85,8 @@ class CatalogController extends Controller
             ->get()
             ->sortBy('code', SORT_NATURAL);
 
-        return view('rooms', compact('rooms', 'sessions', 'day', 'time'));
+        $mappedRoomFloors = FloorMapController::mappedRoomFloors();
+
+        return view('rooms', compact('rooms', 'sessions', 'day', 'time', 'mappedRoomFloors'));
     }
 }

@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Assignment;
+use App\Models\CourseSession;
+use App\Models\TimetableEntry;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -10,6 +12,23 @@ use Tests\TestCase;
 class AssignmentTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_personal_timetable_prefills_the_course_for_a_new_assignment(): void
+    {
+        $this->seed();
+        $user = User::factory()->create();
+        $course = CourseSession::findOrFail('import-85');
+        $entry = TimetableEntry::create(['user_id' => $user->id, 'course_session_id' => $course->id]);
+        $assignmentUrl = route('assignments.create', ['timetable_entry' => $entry->id]);
+
+        $this->actingAs($user)->get('/timetable')->assertOk()
+            ->assertSee('href="'.e($assignmentUrl).'"', false);
+
+        $this->get($assignmentUrl)->assertOk()
+            ->assertViewHas('prefilledCourse', $course->title);
+
+        $this->actingAs(User::factory()->create())->get($assignmentUrl)->assertNotFound();
+    }
 
     public function test_guest_is_redirected_to_login_for_assignment_routes(): void
     {

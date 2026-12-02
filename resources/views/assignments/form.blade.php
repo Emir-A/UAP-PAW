@@ -41,7 +41,7 @@
                 type="text"
                 name="course_name"
                 list="course-options"
-                value="{{ old('course_name', $assignment?->course_name) }}"
+                value="{{ old('course_name', $assignment?->course_name ?? $prefilledCourse ?? '') }}"
                 placeholder="Contoh: Pengembangan Aplikasi Web"
                 maxlength="120"
                 required>

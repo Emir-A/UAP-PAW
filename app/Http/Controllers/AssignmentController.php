@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Assignment;
+use App\Models\TimetableEntry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -49,10 +50,24 @@ class AssignmentController extends Controller
 
     public function create(Request $request)
     {
+        $data = $request->validate([
+            'timetable_entry' => ['nullable', 'integer', 'min:1'],
+        ]);
+        $userId = $request->user()->id;
+        $prefilledCourse = null;
+
+        if (isset($data['timetable_entry'])) {
+            $entry = TimetableEntry::with('courseSession')
+                ->where('user_id', $userId)
+                ->findOrFail($data['timetable_entry']);
+            $prefilledCourse = $entry->courseSession->title;
+        }
+
         return view('assignments.form', [
             'assignment' => null,
             'statuses' => Assignment::STATUSES,
-            'courses' => $this->courseSuggestions($request->user()->id),
+            'courses' => $this->courseSuggestions($userId),
+            'prefilledCourse' => $prefilledCourse,
         ]);
     }
 

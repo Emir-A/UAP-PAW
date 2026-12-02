@@ -52,6 +52,7 @@
     @foreach($floorRooms as $room)
         @php($daily = $sessions->where('room', $room->code))
         @php($active = $daily->first(fn ($s) => $s->start_time <= $time && $s->end_time > $time))
+        @php($mapFloor = $mappedRoomFloors[$room->code] ?? null)
         <article class="directory-row">
             <h4>{{ $room->code }}</h4>
             <span class="badge {{ $active ? 'busy' : '' }}">{{ $active ? 'Terjadwal' : 'Tidak terjadwal' }}</span>
@@ -63,19 +64,25 @@
             @else
                 <p class="muted">Tidak ada kelas pada waktu ini.</p>
             @endif
-            @if($daily->isNotEmpty())
-                <details>
-                    <summary aria-label="Lihat {{ $daily->count() }} sesi di {{ $room->code }}">{{ $daily->count() }} sesi</summary>
-                    @foreach($daily as $session)
-                        <p class="room-session">
-                            <strong>{{ $session->start_time }} – {{ $session->end_time }}</strong><br>
-                            {{ $session->title }} · {{ $session->class_group }}
-                        </p>
-                    @endforeach
-                </details>
-            @else
-                <small class="muted">0 sesi</small>
-            @endif
+            <div class="directory-actions">
+                @if($mapFloor)
+                    <a href="{{ route('floor-map.index', ['floor' => $mapFloor, 'room' => $room->code, 'day' => $day, 'time' => $time]) }}"
+                        aria-label="Lihat di denah, ruang {{ $room->code }}">Lihat di denah</a>
+                @endif
+                @if($daily->isNotEmpty())
+                    <details>
+                        <summary aria-label="Lihat {{ $daily->count() }} sesi di {{ $room->code }}">{{ $daily->count() }} sesi</summary>
+                        @foreach($daily as $session)
+                            <p class="room-session">
+                                <strong>{{ $session->start_time }} – {{ $session->end_time }}</strong><br>
+                                {{ $session->title }} · {{ $session->class_group }}
+                            </p>
+                        @endforeach
+                    </details>
+                @else
+                    <small class="muted">0 sesi</small>
+                @endif
+            </div>
         </article>
     @endforeach
 </section>
