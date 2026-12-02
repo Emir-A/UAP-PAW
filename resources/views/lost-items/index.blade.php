@@ -90,6 +90,7 @@
             </div>
 
             @auth
+                @if(auth()->id() === $item->user_id)
                 <div class="lost-actions">
                     @if($item->status !== 'ditemukan')
                         <form method="POST" action="{{ route('lost-items.found', $item->id) }}">
@@ -113,6 +114,7 @@
                         </button>
                     </form>
                 </div>
+                @endif
             @endauth
         </article>
     @empty

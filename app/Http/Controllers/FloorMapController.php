@@ -20,7 +20,6 @@ class FloorMapController extends Controller
                 'theme' => ['wall' => '#e8efe9', 'floor' => '#cbd8ce', 'accent' => '#194e40'],
                 'wing_north' => ['F2.1', 'F2.2', 'F2.4', 'F2.5'],
                 'wing_south' => ['F2.6', 'F2.8', 'F2.9'],
-                'tour_base_url' => 'https://rendicahya.github.io/filkom-virtual-tour/index.htm',
                 'tour_default_media' => 125,
                 'tour_room_media' => [
                     'F2.1' => 126,
@@ -53,8 +52,7 @@ class FloorMapController extends Controller
                 'corridor_subtitle' => 'Main Building · 3rd Floor Intensive Wing',
                 'theme' => ['wall' => '#e6edf2', 'floor' => '#c7d4de', 'accent' => '#1e4f66'],
                 'wing_north' => ['F3.1', 'F3.2', 'F3.3', 'F3.4', 'F3.5', 'F3.6', 'F3.7', 'F3.8', 'F3.9a', 'F3.9b'],
-                'wing_south' => ['F3.10', 'F3.11', 'F3.12', 'F3.13', 'F3.14', 'F3.15', 'F3.16', 'F3.17', 'F3.18'],
-                'tour_base_url' => 'https://rendicahya.github.io/filkom-virtual-tour/index.htm',
+                'wing_south' => ['F3.11', 'F3.12', 'F3.13', 'F3.14', 'F3.15', 'F3.16', 'F3.17', 'F3.18'],
                 'tour_default_media' => 106,
                 'tour_room_media' => [
                     'F3.1' => 115,
@@ -65,9 +63,6 @@ class FloorMapController extends Controller
                     'F3.6' => 108,
                     'F3.7' => 110,
                     'F3.8' => 111,
-                    'F3.9a' => 112,
-                    'F3.9b' => 112,
-                    'F3.10' => 116,
                     'F3.11' => 119,
                     'F3.12' => 120,
                     'F3.13' => 121,
@@ -99,7 +94,6 @@ class FloorMapController extends Controller
                 'theme' => ['wall' => '#ece9f2', 'floor' => '#d1cce0', 'accent' => '#3b3266'],
                 'wing_north' => ['F4.1', 'F4.2', 'F4.3', 'F4.4', 'F4.5', 'F4.6'],
                 'wing_south' => ['F4.9', 'F4.10', 'F4.11', 'F4.12', 'F4.13', 'F4.14'],
-                'tour_base_url' => 'https://rendicahya.github.io/filkom-virtual-tour/index.htm',
                 'tour_default_media' => 76,
                 'tour_room_media' => [
                     'F4.1' => 85,
@@ -128,35 +122,6 @@ class FloorMapController extends Controller
                     ['media' => 74, 'label' => 'Tangga Lantai 4'],
                 ],
             ],
-            'F11' => [
-                'key' => 'F11',
-                'building' => 'F',
-                'floor' => 11,
-                'label' => 'Gedung F - Lantai 11',
-                'corridor_title' => 'Sky Hallway Lantai 11',
-                'corridor_subtitle' => 'Main Building · 11th Floor Executive & Research Zone',
-                'theme' => ['wall' => '#f2ede4', 'floor' => '#ddd3c2', 'accent' => '#6b4c2b'],
-                'wing_north' => ['F11.1', 'F11.2'],
-                'wing_south' => ['F11.3', 'F11.4'],
-                'tour_base_url' => 'https://rendicahya.github.io/filkom-virtual-tour/index.htm',
-                'tour_default_media' => 15,
-                'tour_room_media' => [
-                    'F11.1' => 14,
-                    'F11.2' => 20,
-                    'F11.3' => 87,
-                    'F11.4' => 88,
-                ],
-                'tour_scenes' => [
-                    ['media' => 15, 'label' => 'Koridor Utama F11'],
-                    ['media' => 14, 'label' => 'Classroom F11.7 / F11.1'],
-                    ['media' => 20, 'label' => 'Classroom F11.8 / F11.2'],
-                    ['media' => 87, 'label' => 'Classroom F11 (Sayap Selatan)'],
-                    ['media' => 16, 'label' => 'Master Student Lab. 1'],
-                    ['media' => 22, 'label' => 'Master Student Lab. 2'],
-                    ['media' => 19, 'label' => 'Lift Lantai 11'],
-                    ['media' => 18, 'label' => 'Tangga Lantai 11'],
-                ],
-            ],
             'G1' => [
                 'key' => 'G1',
                 'building' => 'G',
@@ -167,7 +132,6 @@ class FloorMapController extends Controller
                 'theme' => ['wall' => '#e4f0ec', 'floor' => '#c1d9d1', 'accent' => '#155749'],
                 'wing_north' => ['G1.1', 'G1.2', 'G1.3'],
                 'wing_south' => ['G1.4', 'G1.5', 'G1.6'],
-                'tour_base_url' => 'https://rendicahya.github.io/filkom-virtual-tour/index.htm',
                 'tour_default_media' => 208,
                 'tour_room_media' => [
                     'G1.1' => 208,
@@ -201,6 +165,7 @@ class FloorMapController extends Controller
 
         $validated = $request->validate([
             'floor' => ['nullable', 'string'],
+            'room' => ['nullable', 'string', 'max:20'],
             'day' => ['nullable', 'integer', 'between:1,7'],
             'time' => ['nullable', 'date_format:H:i'],
         ]);
@@ -228,9 +193,6 @@ class FloorMapController extends Controller
             $freeCount = collect($allRooms)->where('is_busy', false)->count();
             $busyCount = collect($allRooms)->where('is_busy', true)->count();
 
-            $defaultMedia = $layout['tour_default_media'] ?? 1;
-            $baseUrl = $layout['tour_base_url'] ?? 'https://rendicahya.github.io/filkom-virtual-tour/index.htm';
-
             $tourFloors[$key] = [
                 'key' => $key,
                 'building' => $layout['building'],
@@ -239,9 +201,7 @@ class FloorMapController extends Controller
                 'corridor_title' => $layout['corridor_title'],
                 'corridor_subtitle' => $layout['corridor_subtitle'],
                 'theme' => $layout['theme'],
-                'tour_base_url' => $baseUrl,
-                'tour_default_media' => $defaultMedia,
-                'tour_url' => $baseUrl.'#media='.$defaultMedia,
+                'tour_default_media' => $layout['tour_default_media'],
                 'tour_scenes' => $layout['tour_scenes'] ?? [],
                 'total_rooms' => count($allRooms),
                 'free_count' => $freeCount,
@@ -252,8 +212,12 @@ class FloorMapController extends Controller
             ];
         }
 
+        $initialRooms = collect($tourFloors[$floorKey]['rooms']);
+        $initialRoom = $initialRooms->firstWhere('code', $validated['room'] ?? null) ?? $initialRooms->first();
+
         return view('map.index', [
             'initialFloor' => $floorKey,
+            'initialRoom' => $initialRoom['code'] ?? null,
             'tourFloors' => $tourFloors,
             'day' => $day,
             'time' => $time,
@@ -284,20 +248,20 @@ class FloorMapController extends Controller
             $isBusy = $activeSession !== null;
 
             if ($isBusy) {
-                $statusLabel = 'TERPAKAI';
-                $statusNote = 'Kosong setelah pukul '.$activeSession->end_time.' WIB';
+                $statusLabel = 'Terjadwal';
+                $statusNote = 'Sesi ini berakhir pukul '.$activeSession->end_time.' WIB.';
                 $boardTitle = $activeSession->title;
                 $boardMeta = 'Kelas '.$activeSession->class_group.' · '.$activeSession->start_time.' - '.$activeSession->end_time.' WIB';
                 $boardLecturer = $activeSession->lecturer;
             } elseif ($nextSession) {
-                $statusLabel = 'RUANG KOSONG';
-                $statusNote = 'Kosong s/d pukul '.$nextSession->start_time.' WIB';
+                $statusLabel = 'Tanpa jadwal';
+                $statusNote = 'Sesi berikutnya mulai pukul '.$nextSession->start_time.' WIB.';
                 $boardTitle = 'RUANG KOSONG (TERSEDIA)';
                 $boardMeta = 'Sesi berikutnya pukul '.$nextSession->start_time.' ('.$nextSession->title.')';
                 $boardLecturer = 'Silakan gunakan ruangan dengan tertib';
             } else {
-                $statusLabel = 'RUANG KOSONG';
-                $statusNote = 'Kosong sepanjang sisa hari ini';
+                $statusLabel = 'Tanpa jadwal';
+                $statusNote = 'Tidak ada jadwal yang tercatat untuk sisa hari ini.';
                 $boardTitle = 'RUANG KOSONG (TERSEDIA)';
                 $boardMeta = 'Tidak ada jadwal kuliah lanjutan hari ini';
                 $boardLecturer = 'Gedung '.$layout['building'].' Lantai '.$layout['floor'];
@@ -310,17 +274,13 @@ class FloorMapController extends Controller
                 $yawDeg = round(108 + ($ratio * 144));
             }
 
-            $roomMedia = $layout['tour_room_media'][$code] ?? ($layout['tour_default_media'] ?? 1);
-            $tourBaseUrl = $layout['tour_base_url'] ?? 'https://rendicahya.github.io/filkom-virtual-tour/index.htm';
-
             $rooms[] = [
                 'code' => $code,
                 'building' => $layout['building'],
                 'floor' => $layout['floor'],
                 'wing' => $wingName,
                 'yaw' => $yawDeg,
-                'tour_media' => $roomMedia,
-                'tour_url' => $tourBaseUrl.'#media='.$roomMedia,
+                'tour_media' => $layout['tour_room_media'][$code] ?? null,
                 'is_busy' => $isBusy,
                 'status_label' => $statusLabel,
                 'status_note' => $statusNote,
