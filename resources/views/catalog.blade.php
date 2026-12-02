@@ -124,5 +124,8 @@
     @endif
 </nav>
 
-<p class="footnote">Sumber: jadwal yang diberikan pada project DPSI. Tampilan mengasumsikan pengulangan mingguan; hari libur, ujian, dan perubahan semester belum diterapkan.</p>
+<p class="footnote">
+    Sumber rujukan jadwal adalah <a href="https://filkom.ub.ac.id/pendidikan/jadwal-kuliah/">situs resmi FILKOM UB</a>.
+    Tampilan mengasumsikan pengulangan mingguan. Hari libur, ujian, dan perubahan semester belum diterapkan.
+</p>
 @endsection

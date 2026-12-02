@@ -1,10 +1,10 @@
 @extends('layout')
 
-@section('title', 'Virtual Tour 360° Map Per Lantai')
-@section('heading', 'Virtual Tour 360° & Denah Ruang Per Lantai')
+@section('title', 'Denah lantai')
+@section('heading', 'Denah ruang FILKOM')
 
 @section('description')
-    Pilih gedung, lantai, dan ruangan untuk melihat panorama Virtual Tour 360° sekaligus memeriksa ketersediaan ruang kuliah secara langsung.
+    Cari ruang berdasarkan gedung dan lantai, lalu pilih ruang untuk melihat jadwalnya.
 @endsection
 
 @section('content')
@@ -22,22 +22,50 @@
 @endphp
 
 <style>
+    .page-heading h1,
+    .vt360-page h2 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 500;
+    }
+
+    .page-heading h1 {
+        font-size: clamp(28px, 3vw, 40px);
+        line-height: 1.15;
+    }
+
+    .page-heading p {
+        max-width: 64ch;
+        margin-bottom: 0;
+    }
+
+    .vt360-page h2 {
+        font-size: clamp(24px, 3vw, 30px);
+        line-height: 1.2;
+    }
+
     .vt360-page {
+        --map-free-background: #e2f2e4;
+        --map-free-text: #245338;
+        --map-busy-background: #f8e1e1;
+        --map-busy-text: #842f31;
         display: grid;
-        gap: 18px;
+        gap: 16px;
     }
 
     .vt360-card {
-        background: #ffffff;
-        border: 1px solid #d8e2dc;
-        border-radius: 12px;
-        padding: 16px 20px;
-        box-shadow: 0 4px 14px rgba(15, 34, 28, 0.05);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+    }
+
+    .vt360-map-filters > summary {
+        display: none;
     }
 
     .vt360-filter-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 12px;
         align-items: end;
     }
@@ -45,136 +73,192 @@
     .vt360-field {
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 4px;
+        min-width: 0;
     }
 
     .vt360-field label {
         margin: 0;
-        font-size: 12px;
-        font-weight: 700;
-        color: #2c4a3e;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+        font-size: 13px;
+        color: var(--muted);
     }
 
     .vt360-field select,
     .vt360-field input[type="time"] {
         width: 100%;
-        height: 40px;
-        padding: 6px 12px;
+        min-height: 44px;
+        padding: 8px 12px;
         border-radius: 8px;
-        border: 1px solid #bfd0c6;
-        background: #f9fbfa;
-        color: #162b25;
+        background: var(--surface);
         font-size: 14px;
-        font-weight: 600;
-    }
-
-    .vt360-field select:focus,
-    .vt360-field input[type="time"]:focus {
-        outline: none;
-        border-color: #194e40;
-        background: #ffffff;
     }
 
     .vt360-time-row {
         display: flex;
         flex-wrap: wrap;
-        align-items: center;
+        align-items: end;
         justify-content: space-between;
         gap: 12px;
-        margin-top: 14px;
-        padding-top: 14px;
-        border-top: 1px solid #e7efea;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
     }
 
     .vt360-time-form {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .vt360-time-form label {
-        margin: 0;
-        font-size: 13px;
-        font-weight: 700;
-        color: #2c4a3e;
-    }
-
-    .vt360-time-form select,
-    .vt360-time-form input[type="time"] {
-        height: 36px;
-        padding: 4px 10px;
-        border-radius: 7px;
-        border: 1px solid #bfd0c6;
-        background: #ffffff;
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-    .vt360-btn-submit {
-        height: 36px;
-        padding: 0 14px;
-        border-radius: 7px;
-        border: none;
-        background: #194e40;
-        color: #ffffff;
-        font-size: 13px;
-        font-weight: 700;
-        cursor: pointer;
-    }
-
-    .vt360-btn-submit:hover {
-        background: #133b30;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+        align-items: end;
+        gap: 8px;
     }
 
     .vt360-summary-badges {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 10px;
+        gap: 12px;
+        color: var(--muted);
         font-size: 13px;
-        font-weight: 700;
+        font-variant-numeric: tabular-nums;
     }
 
-    .vt360-badge-free {
-        padding: 5px 12px;
-        border-radius: 99px;
-        background: #e7f6ed;
-        color: #16653c;
-        border: 1px solid #a5dfc0;
+    .vt360-summary-badges > span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
     }
 
-    .vt360-badge-busy {
-        padding: 5px 12px;
-        border-radius: 99px;
-        background: #fff2e8;
-        color: #9e430e;
-        border: 1px solid #f2bfa0;
+    .vt360-summary-badges > span::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+
+    .vt360-badge-free::before {
+        background: var(--map-free-text);
+    }
+
+    .vt360-badge-busy::before {
+        background: var(--map-busy-text);
+    }
+
+    .vt360-room-tile.is-free,
+    .vt360-status-banner.is-free {
+        background: var(--map-free-background);
+        color: var(--map-free-text);
+    }
+
+    .vt360-room-tile.is-busy,
+    .vt360-status-banner.is-busy,
+    .vt360-schedule-item.is-current {
+        background: var(--map-busy-background);
+        color: var(--map-busy-text);
     }
 
     .vt360-main-layout {
         display: grid;
-        grid-template-columns: 1fr 330px;
-        gap: 18px;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 16px;
         align-items: start;
     }
 
     @media (max-width: 960px) {
         .vt360-main-layout {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    @media (max-width: 680px) {
+        .vt360-card {
+            padding: 12px;
+        }
+
+        .vt360-map-filters:not([open]) {
+            padding-block: 0;
+        }
+
+        .vt360-map-filters > summary {
+            display: list-item;
+            align-content: center;
+            min-height: 44px;
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .vt360-map-filters[open] > summary {
+            margin-bottom: 8px;
+        }
+
+        .vt360-filter-grid,
+        .vt360-time-form {
+            width: 100%;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .vt360-time-form .button {
+            grid-column: 1 / -1;
+            justify-self: start;
         }
     }
 
     .vt360-viewer-box {
         position: relative;
         width: 100%;
-        height: 580px;
-        border-radius: 14px;
+        padding: 20px;
+        border-radius: var(--radius);
         overflow: hidden;
-        border: 2px solid #194e40;
+        border: 1px solid var(--border);
+        background: var(--surface);
+    }
+
+    .vt360-viewer-box.is-playing {
+        height: clamp(320px, 65vw, 580px);
         background: #0d1d18;
-        box-shadow: 0 12px 28px rgba(15, 34, 28, 0.16);
+    }
+
+    .vt360-viewer-box:not(.is-playing) :is(.vt360-viewer-topbar, .vt360-bottom-left-watermark) {
+        display: none;
+    }
+
+    .vt360-tour-placeholder {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px 20px;
+    }
+
+    .vt360-tour-placeholder h2 {
+        margin: 0 0 4px;
+        font-size: 24px;
+    }
+
+    .vt360-tour-placeholder p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+    .vt360-tour-placeholder .button {
+        border-color: var(--border);
+        background: var(--surface);
+        color: var(--primary);
+    }
+
+    .vt360-tour-placeholder .button:hover {
+        background: var(--success-background);
+    }
+
+    .vt360-tour-placeholder[hidden],
+    .vt360-tour-placeholder .button[hidden] {
+        display: none;
+    }
+
+    @media (max-width: 680px) {
+        .vt360-viewer-box {
+            padding: 12px;
+        }
     }
 
     .vt360-viewer-box:fullscreen {
@@ -183,10 +267,16 @@
     }
 
     .vt360-iframe {
+        position: absolute;
+        inset: 0;
         width: 100%;
         height: 100%;
         border: 0;
-        display: block;
+        visibility: hidden;
+    }
+
+    .vt360-viewer-box.is-playing .vt360-iframe {
+        visibility: visible;
     }
 
     .vt360-viewer-topbar {
@@ -243,184 +333,464 @@
     .vt360-action-btn {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 7px 12px;
+        min-height: 44px;
+        padding: 8px 12px;
         border-radius: 8px;
         border: 1px solid rgba(255, 255, 255, 0.25);
         background: rgba(14, 31, 26, 0.85);
         color: #ffffff;
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
         text-decoration: none;
         cursor: pointer;
     }
 
     .vt360-action-btn:hover {
-        background: #227858;
-        border-color: #79eeb7;
+        background: var(--primary);
     }
 
-    .vt360-side-panel {
+    .vt360-schematic {
+        min-width: 0;
+    }
+
+    .vt360-schematic h2 {
+        margin: 0;
+    }
+
+    .vt360-schematic-note {
+        margin: 4px 0 16px;
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+    .vt360-schematic-floor {
+        container-type: inline-size;
+    }
+
+    .vt360-atrium-plan {
+        --plan-gap: 4px;
         display: grid;
-        gap: 14px;
+        grid-template-columns: minmax(44px, 1.2fr) repeat(6, minmax(0, 1fr)) minmax(48px, 1.4fr);
+        grid-template-rows: minmax(56px, auto) repeat(6, minmax(24px, auto)) minmax(56px, auto);
+        grid-template-areas:
+            "toilet f29 f29 f28 f28 f26 f26 ."
+            "lift-a walkway walkway walkway walkway walkway walkway f25"
+            "lift-a walkway walkway walkway walkway walkway walkway f25"
+            "passage walkway walkway walkway walkway walkway walkway f24"
+            "lift-b walkway walkway walkway walkway walkway walkway f24"
+            "lift-b walkway walkway walkway walkway walkway walkway f23"
+            "stairs walkway walkway walkway walkway walkway walkway f23"
+            ". f21 f21 f21 f22 f22 f22 .";
+        gap: var(--plan-gap);
+    }
+
+    .vt360-atrium-edge,
+    .vt360-atrium-walkway {
+        border: 1px solid #a49a85;
+        color: #514b3e;
+        text-align: center;
+        font-size: clamp(11px, 2.2vw, 13px);
+    }
+
+    .vt360-atrium-edge {
+        display: grid;
+        place-items: center;
+        padding: 4px 2px;
+        background: #fffdf7;
+    }
+
+    .vt360-atrium-toilet {
+        grid-area: toilet;
+        background: #cceeea;
+    }
+
+    .vt360-atrium-lift {
+        background: #d3e3fa;
+    }
+
+    .vt360-atrium-lift-a {
+        grid-area: lift-a;
+    }
+
+    .vt360-atrium-lift-b {
+        grid-area: lift-b;
+    }
+
+    .vt360-atrium-stairs {
+        grid-area: stairs;
+        background: #cbe4ce;
+    }
+
+    .vt360-atrium-passage {
+        grid-area: passage;
+        z-index: 1;
+        margin-inline-end: calc(-1px - var(--plan-gap));
+        border-inline-end: 0;
+        background: #e8dfca;
+    }
+
+    .vt360-atrium-room-f23 {
+        grid-area: f23;
+    }
+
+    .vt360-room-no-data {
+        align-content: center;
+        gap: 2px;
+        background: #eee3dc;
+    }
+
+    .vt360-room-no-data span {
+        font-size: 11px;
+        line-height: 1.2;
+    }
+
+    .vt360-atrium-walkway {
+        grid-area: walkway;
+        display: grid;
+        grid-template-rows: 1fr auto 1fr;
+        justify-items: center;
+        align-items: center;
+        min-height: clamp(168px, 25vw, 228px);
+        padding: 4px;
+        background: #e8dfca;
+    }
+
+    .vt360-atrium-void {
+        display: grid;
+        place-content: center;
+        width: min(64%, 232px);
+        min-height: clamp(60px, 12vw, 92px);
+        padding: 4px;
+        border: 2px solid #6c8c83;
+        background: #e4eeeb;
+        color: #294b43;
+    }
+
+    .vt360-atrium-void strong {
+        font-size: 16px;
+    }
+
+    .vt360-room-bank h3 {
+        margin: 0 0 8px;
+        color: #514b3e;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .vt360-classroom-scroll {
+        overflow-x: auto;
+    }
+
+    .vt360-room-bank + .vt360-room-bank {
+        margin-top: 16px;
+    }
+
+    .vt360-scroll-hint {
+        display: none;
+        margin: 0 0 8px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    @container (width < 588px) {
+        [data-floor-plan="F3"] .vt360-scroll-hint {
+            display: block;
+        }
+    }
+
+    @container (width < 408px) {
+        [data-floor-plan="F4"] .vt360-scroll-hint {
+            display: block;
+        }
+    }
+
+    .vt360-classroom-note {
+        margin: 0 0 8px;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .vt360-classroom-plan {
+        display: grid;
+        min-width: 588px;
+        aspect-ratio: 21 / 16;
+        grid-template: repeat(32, minmax(0, 1fr)) / repeat(42, minmax(0, 1fr));
+        isolation: isolate;
+    }
+
+    .vt360-classroom-plan::before {
+        content: "";
+        grid-area: 1 / 1 / -1 / -1;
+        z-index: -1;
+        border: 1px solid #b8b2a4;
+        background: #eeece3;
+    }
+
+    .vt360-classroom-plan .vt360-room-tile {
+        min-width: 0;
+        min-height: 0;
+        padding: 2px;
+        border-radius: 0;
+        text-align: center;
+    }
+
+    .vt360-classroom-plan .vt360-room-tile strong {
+        font-size: 14px;
+    }
+
+    .vt360-classroom-plan .vt360-room-tile span {
+        font-size: 11px;
+    }
+
+    .vt360-classroom-plan .vt360-room-tile:focus-visible {
+        z-index: 1;
+    }
+
+    [data-floor-plan="F4"] .vt360-classroom-plan {
+        min-width: 408px;
+        aspect-ratio: 34 / 25;
+        grid-template: repeat(25, minmax(0, 1fr)) / repeat(34, minmax(0, 1fr));
+    }
+
+    .vt360-classroom-aisle {
+        align-self: center;
+        text-align: center;
+        color: #514b3e;
+        font-size: 12px;
     }
 
     .vt360-room-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr));
         gap: 8px;
-        margin-top: 10px;
+        padding: 8px;
+        border: 1px solid #a49a85;
+        background: #e0d9c8;
     }
 
-    .vt360-room-pill {
+    .vt360-room-tile {
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: 8px 6px;
-        border-radius: 8px;
-        border: 1px solid #d5e0da;
-        background: #f8fbf9;
+        min-height: 60px;
+        padding: 4px;
+        border: 1px solid #958873;
+        border-radius: 3px;
+        font: inherit;
+        line-height: 1.35;
         cursor: pointer;
-        transition: all 0.15s ease;
     }
 
-    .vt360-room-pill strong {
-        font-size: 14px;
-        color: #152b24;
+    .vt360-room-tile strong {
+        font-size: 16px;
+        font-variant-numeric: tabular-nums;
     }
 
-    .vt360-room-pill span {
-        font-size: 11px;
-        font-weight: 700;
+    .vt360-room-tile span {
+        font-size: 12px;
     }
 
-    .vt360-room-pill.is-free {
-        border-color: #8fd4ae;
-        background: #eef9f2;
+    .vt360-atrium-plan .vt360-room-tile {
+        min-width: 0;
+        padding-inline: 2px;
+        text-align: center;
     }
 
-    .vt360-room-pill.is-free span {
-        color: #177043;
+    .vt360-atrium-plan .vt360-room-tile span {
+        overflow-wrap: anywhere;
     }
 
-    .vt360-room-pill.is-busy {
-        border-color: #efb38c;
-        background: #fff5ee;
+    .vt360-atrium-plan [data-room-code="F2.9"] {
+        grid-area: f29;
     }
 
-    .vt360-room-pill.is-busy span {
-        color: #a9470e;
+    .vt360-atrium-plan [data-room-code="F2.8"] {
+        grid-area: f28;
     }
 
-    .vt360-room-pill.is-selected,
-    .vt360-room-pill:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 4px 10px rgba(25, 78, 64, 0.15);
-        border-width: 2px;
-        border-color: #194e40;
+    .vt360-atrium-plan [data-room-code="F2.6"] {
+        grid-area: f26;
+    }
+
+    .vt360-atrium-plan [data-room-code="F2.5"] {
+        grid-area: f25;
+    }
+
+    .vt360-atrium-plan [data-room-code="F2.4"] {
+        grid-area: f24;
+    }
+
+    .vt360-atrium-plan [data-room-code="F2.2"] {
+        grid-area: f22;
+    }
+
+    .vt360-atrium-plan [data-room-code="F2.1"] {
+        grid-area: f21;
+    }
+
+    .vt360-schematic[data-highlight="busy"] .vt360-room-tile.is-busy:not([aria-pressed="true"]),
+    .vt360-schematic[data-highlight="free"] .vt360-room-tile.is-free:not([aria-pressed="true"]) {
+        border-color: currentColor;
+        box-shadow: inset 0 0 0 1px currentColor;
+    }
+
+    .vt360-room-tile[aria-pressed="true"] {
+        border-color: var(--text);
+        box-shadow: inset 0 0 0 1px var(--text);
+    }
+
+    .vt360-room-tile:hover {
+        border-color: var(--text);
+    }
+
+    .vt360-corridor {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 0;
+        color: #514b3e;
+        font-size: 12px;
+    }
+
+    .vt360-corridor::before,
+    .vt360-corridor::after {
+        flex: 1;
+        border-top: 1px dashed #9c907b;
+        content: "";
+    }
+
+    .vt360-tour-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        margin-top: 8px;
+        color: var(--primary);
+    }
+
+    @media (max-width: 600px) {
+        .vt360-atrium-plan {
+            --plan-gap: 3px;
+            grid-template-columns: minmax(44px, 1.2fr) repeat(6, minmax(0, 1fr)) minmax(54px, 1.4fr);
+        }
+
+        .vt360-room-grid {
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 72px), 1fr));
+            gap: 4px;
+            padding: 4px;
+        }
+
+        .vt360-room-tile {
+            min-height: 52px;
+        }
+
+        .vt360-room-tile strong {
+            font-size: 14px;
+        }
+
+        .vt360-room-tile span {
+            font-size: 11px;
+        }
     }
 
     .vt360-detail-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
+    }
+
+    .vt360-detail-head small {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--muted);
+        font-size: 13px;
     }
 
     .vt360-detail-head h3 {
         margin: 0;
-        font-size: 18px;
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
     }
 
     .vt360-status-banner {
-        padding: 10px 12px;
+        padding: 8px 12px;
         border-radius: 8px;
-        margin-bottom: 12px;
+        margin-bottom: 16px;
         font-size: 13px;
-    }
-
-    .vt360-status-banner.is-free {
-        background: #e9f7ef;
-        border-left: 4px solid #1f8a5b;
-        color: #144930;
-    }
-
-    .vt360-status-banner.is-busy {
-        background: #fff4ec;
-        border-left: 4px solid #d9641e;
-        color: #7c350b;
     }
 
     .vt360-status-banner p {
         margin: 4px 0 0;
-        font-size: 12px;
+    }
+
+    .vt360-schedule-date {
+        margin: 0 0 4px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
     }
 
     .vt360-schedule-list {
         list-style: none;
         margin: 0;
         padding: 0;
-        display: grid;
-        gap: 8px;
-        max-height: 240px;
-        overflow-y: auto;
     }
 
     .vt360-schedule-item {
-        padding: 8px 10px;
-        border-radius: 8px;
-        border: 1px solid #e1eae5;
-        background: #f9fbfa;
-        font-size: 12px;
+        padding: 8px 12px;
+        border-top: 1px solid var(--border);
+        font-size: 13px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
     }
 
-    .vt360-schedule-item.is-current {
-        border-color: #d9641e;
-        background: #fff6ee;
+    .vt360-schedule-item strong {
+        font-weight: 600;
     }
 
     .vt360-schedule-time {
-        font-weight: 800;
-        color: #194e40;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
     }
 </style>
 
 <div class="vt360-page" id="vt360-app" data-initial-floor="{{ $initialFloor }}">
 
-    <section class="vt360-card" aria-label="Filter Lokasi Virtual Tour 360">
+    <details class="vt360-card vt360-map-filters" id="vt360-map-filters" open>
+        <summary>Pilihan gedung, lantai, dan waktu</summary>
         <div class="vt360-filter-grid">
             <div class="vt360-field">
-                <label for="vt360-filter-building">1. Pilih Gedung</label>
+                <label for="vt360-filter-building">Gedung</label>
                 <select id="vt360-filter-building">
-                    <option value="F" @selected($activeFloor['building'] === 'F')>Gedung F (Utama)</option>
+                    <option value="F" @selected($activeFloor['building'] === 'F')>Gedung F</option>
                     <option value="G" @selected($activeFloor['building'] === 'G')>Gedung G</option>
                 </select>
             </div>
 
             <div class="vt360-field">
-                <label for="vt360-filter-floor">2. Pilih Lantai</label>
+                <label for="vt360-filter-floor">Lantai</label>
                 <select id="vt360-filter-floor">
-                    @foreach($tourFloors as $fKey => $fData)
+                    @foreach(collect($tourFloors)->where('building', $activeFloor['building']) as $fKey => $fData)
                         <option value="{{ $fKey }}" @selected($fKey === $initialFloor)>
-                            {{ $fData['label'] }} ({{ $fData['free_count'] }}/{{ $fData['total_rooms'] }} Kosong)
+                            Lantai {{ $fData['floor'] }}
                         </option>
                     @endforeach
                 </select>
             </div>
 
             <div class="vt360-field">
-                <label for="vt360-filter-room">3. Pilih Ruangan / Spot 360°</label>
+                <label for="vt360-filter-room">Ruang atau titik tur</label>
                 <select id="vt360-filter-room">
-                    <option value="">-- Koridor Utama Lantai {{ $activeFloor['floor'] }} --</option>
-                    <optgroup label="Ruang Kuliah">
+                    <option value="">Koridor lantai {{ $activeFloor['floor'] }}</option>
+                    <optgroup label="Ruang kuliah">
                         @foreach($activeFloor['rooms'] as $r)
-                            <option value="room:{{ $r['code'] }}">
-                                Ruang {{ $r['code'] }} ({{ $r['status_label'] }})
+                            <option value="room:{{ $r['code'] }}" @selected($r['code'] === $initialRoom)>
+                                {{ $r['code'] }} · {{ $r['status_label'] }}
                             </option>
                         @endforeach
                     </optgroup>
-                    <optgroup label="Spot 360° Lainnya">
+                    <optgroup label="Titik tur lainnya">
                         @foreach($activeFloor['tour_scenes'] as $sc)
                             <option value="media:{{ $sc['media'] }}:{{ $sc['label'] }}">
                                 {{ $sc['label'] }}
@@ -431,11 +801,11 @@
             </div>
 
             <div class="vt360-field">
-                <label for="vt360-filter-status">4. Filter Status Ruang</label>
+                <label for="vt360-filter-status">Sorot status</label>
                 <select id="vt360-filter-status">
-                    <option value="all">Semua Ruangan</option>
-                    <option value="free">Hanya Ruang Kosong</option>
-                    <option value="busy">Sedang Terpakai</option>
+                    <option value="all">Semua ruang</option>
+                    <option value="free">Tanpa jadwal</option>
+                    <option value="busy">Terjadwal</option>
                 </select>
             </div>
         </div>
@@ -443,119 +813,257 @@
         <div class="vt360-time-row">
             <form method="GET" action="{{ route('floor-map.index') }}" class="vt360-time-form">
                 <input type="hidden" name="floor" id="vt360-floor-input" value="{{ $initialFloor }}">
+                <input type="hidden" name="room" id="vt360-room-input" value="{{ $initialRoom }}">
 
-                <label for="vt-day">Waktu Cek:</label>
-                <select id="vt-day" name="day">
-                    @foreach($days as $num => $label)
-                        <option value="{{ $num }}" @selected($day === $num)>{{ $label }}</option>
-                    @endforeach
-                </select>
+                <div class="vt360-field">
+                    <label for="vt-day">Hari</label>
+                    <select id="vt-day" name="day">
+                        @foreach($days as $num => $label)
+                            <option value="{{ $num }}" @selected($day === $num)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
 
-                <input id="vt-time" type="time" name="time" value="{{ $time }}" required>
+                <div class="vt360-field">
+                    <label for="vt-time">Waktu (WIB)</label>
+                    <input id="vt-time" type="time" name="time" value="{{ $time }}" required>
+                </div>
 
-                <button type="submit" class="vt360-btn-submit">Cek Jam Ini</button>
+                <button type="submit" class="button">Cek jadwal</button>
             </form>
 
             <div class="vt360-summary-badges">
-                <span class="vt360-badge-free"><b id="vt360-free-count">{{ $activeFloor['free_count'] }}</b> Ruang Kosong</span>
-                <span class="vt360-badge-busy"><b id="vt360-busy-count">{{ $activeFloor['busy_count'] }}</b> Terpakai</span>
+                <span class="vt360-badge-free"><b id="vt360-free-count">{{ $activeFloor['free_count'] }}</b> tanpa jadwal</span>
+                <span class="vt360-badge-busy"><b id="vt360-busy-count">{{ $activeFloor['busy_count'] }}</b> terjadwal</span>
             </div>
         </div>
-    </section>
+    </details>
 
     <div class="vt360-main-layout">
 
-        <section class="vt360-viewer-box" id="vt360-stage" aria-label="Virtual Tour 360">
-            <div class="vt360-viewer-topbar">
-                <div class="vt360-viewer-actions">
-                    <button type="button" class="vt360-action-btn" id="vt360-btn-fullscreen">
-                        ⛶ Fullscreen
-                    </button>
-                </div>
-            </div>
+        <section class="vt360-card vt360-schematic" id="vt360-schematic" aria-labelledby="vt360-map-floor-label">
+            <h2 id="vt360-map-floor-label">{{ $activeFloor['label'] }}</h2>
+            <p class="vt360-schematic-note">Denah skematis · Posisi ruang perkiraan, tidak berskala</p>
+            @foreach($tourFloors as $floorKey => $floor)
+                <div class="vt360-schematic-floor" data-floor-plan="{{ $floorKey }}" @if($floorKey !== $initialFloor) hidden @endif>
+                    @php
+                        $roomGroups = $floorKey === 'F2'
+                            ? ['Ruang lantai 2' => array_reverse($floor['rooms'])]
+                            : ['Deret A' => $floor['wing_north'], 'Deret B' => $floor['wing_south']];
+                        $hasClassroomPlan = in_array($floorKey, ['F3', 'F4'], true);
+                        if ($hasClassroomPlan) {
+                            // shortcut: inferred room numbers are provisional until checked on site
+                            $roomPositions = $floorKey === 'F3' ? [
+                                'F3.18' => '12 / 3 / 16 / 7',
+                                'F3.16' => '12 / 7 / 16 / 11',
+                                'F3.14' => '12 / 11 / 16 / 15',
+                                'F3.17' => '18 / 3 / 22 / 7',
+                                'F3.15' => '18 / 7 / 22 / 11',
+                                'F3.13' => '18 / 11 / 22 / 15',
+                                'F3.11' => '5 / 21 / 10 / 25',
+                                'F3.12' => '5 / 25 / 10 / 29',
+                                'F3.10a' => '5 / 31 / 10 / 35',
+                                'F3.10b' => '5 / 37 / 10 / 41',
+                                'F3.1' => '12 / 21 / 17 / 25',
+                                'F3.3' => '12 / 25 / 17 / 29',
+                                'F3.8' => '12 / 29 / 17 / 33',
+                                'F3.2' => '17 / 21 / 22 / 25',
+                                'F3.4' => '17 / 25 / 22 / 29',
+                                'F3.6' => '17 / 29 / 22 / 33',
+                                'F3.7' => '24 / 21 / 29 / 25',
+                                'F3.5' => '24 / 25 / 29 / 29',
+                                'F3.9a' => '24 / 31 / 29 / 35',
+                                'F3.9b' => '24 / 37 / 29 / 41',
+                            ] : [
+                                'F4.9' => '7 / 2 / 11 / 6',
+                                'F4.10' => '7 / 6 / 11 / 10',
+                                'F4.11' => '7 / 10 / 11 / 14',
+                                'F4.12' => '13 / 2 / 17 / 6',
+                                'F4.13' => '13 / 6 / 17 / 10',
+                                'F4.14' => '13 / 10 / 17 / 14',
+                                'F4.1' => '7 / 20 / 12 / 24',
+                                'F4.2' => '7 / 24 / 12 / 28',
+                                'F4.3' => '7 / 28 / 12 / 32',
+                                'F4.4' => '12 / 20 / 17 / 24',
+                                'F4.5' => '12 / 24 / 17 / 28',
+                                'F4.6' => '12 / 28 / 17 / 32',
+                            ];
+                            $landmarkPositions = $floorKey === 'F3' ? [
+                                'toilet' => '8 / 15 / 12 / 19',
+                                'lift_a' => '12 / 15 / 16 / 19',
+                                'corridor' => '16 / 3 / 18 / 19',
+                                'lift_b' => '18 / 15 / 22 / 19',
+                                'stairs' => '22 / 15 / 26 / 19',
+                            ] : [
+                                'toilet' => '3 / 14 / 7 / 18',
+                                'lift_a' => '7 / 14 / 11 / 18',
+                                'corridor' => '11 / 2 / 13 / 18',
+                                'lift_b' => '13 / 14 / 17 / 18',
+                                'stairs' => '17 / 14 / 21 / 18',
+                            ];
 
-            <div class="vt360-bottom-left-watermark">
-                <strong id="vt360-scene-title">Ruang {{ $activeFloor['rooms'][0]['code'] ?? $activeFloor['corridor_title'] }}</strong>
-                <span id="vt360-scene-subtitle">{{ $activeFloor['label'] }}</span>
-            </div>
-
-            <iframe
-                id="vt360-live-iframe"
-                class="vt360-iframe"
-                src="{{ route('floor-map.index', ['embed' => 1]) }}#media={{ $activeFloor['tour_default_media'] }}"
-                data-tour-src="{{ $activeFloor['tour_url'] }}"
-                title="Virtual Tour 360 - {{ $activeFloor['label'] }}"
-                allow="fullscreen; accelerometer; gyroscope; autoplay"
-                allowfullscreen>
-            </iframe>
-        </section>
-
-        <aside class="vt360-side-panel">
-            <div class="vt360-card">
-                <strong id="vt360-quick-title">Ruangan di {{ $activeFloor['label'] }}</strong>
-                <p style="margin: 4px 0 0; font-size: 12px; color: #5b7065;">
-                    Klik ruangan untuk melihat titik 360° &amp; jadwal kuliahnya:
-                </p>
-
-                <div class="vt360-room-grid" id="vt360-quick-pills">
-                    @foreach($activeFloor['rooms'] as $room)
-                        <button
-                            type="button"
-                            class="vt360-room-pill {{ $room['is_busy'] ? 'is-busy' : 'is-free' }}"
-                            data-quick-room="{{ $room['code'] }}">
-                            <strong>{{ $room['code'] }}</strong>
-                            <span>{{ $room['is_busy'] ? 'Terpakai' : 'Kosong' }}</span>
-                        </button>
+                            $roomsByCode = collect($floor['rooms'])->keyBy('code');
+                            $roomGroups = [
+                                'Denah lantai '.$floor['floor'] => collect(array_keys($roomPositions))
+                                    ->map(fn ($code) => $roomsByCode->get($code))->filter(),
+                            ];
+                            $unplacedRooms = $roomsByCode->except(array_keys($roomPositions));
+                            if ($unplacedRooms->isNotEmpty()) {
+                                $roomGroups['Ruang dengan posisi belum diketahui'] = $unplacedRooms;
+                            }
+                        }
+                    @endphp
+                    @foreach($roomGroups as $label => $rooms)
+                        @php($isClassroomPlan = $hasClassroomPlan && $loop->first)
+                        @if($isClassroomPlan)
+                            <p class="vt360-classroom-note">Nomor ruang masih sementara.</p>
+                            <p class="vt360-scroll-hint">Geser denah ke samping untuk melihat seluruh lantai</p>
+                        @endif
+                        <section @class(['vt360-room-bank', 'vt360-classroom-scroll' => $isClassroomPlan])
+                            aria-label="{{ $label }}" @if($isClassroomPlan) tabindex="0" @endif>
+                            @unless($floorKey === 'F2' || $isClassroomPlan)
+                                <h3>{{ $label }}</h3>
+                            @endunless
+                            <div @class([
+                                'vt360-atrium-plan' => $floorKey === 'F2',
+                                'vt360-classroom-plan' => $isClassroomPlan,
+                                'vt360-room-grid' => $floorKey !== 'F2' && ! $isClassroomPlan,
+                            ])>
+                                @if($floorKey === 'F2')
+                                    <div class="vt360-atrium-edge vt360-atrium-toilet">Toilet</div>
+                                    <div class="vt360-atrium-edge vt360-atrium-lift vt360-atrium-lift-a">Lift</div>
+                                    <div class="vt360-atrium-edge vt360-atrium-passage">Koridor</div>
+                                    <div class="vt360-atrium-edge vt360-atrium-lift vt360-atrium-lift-b">Lift</div>
+                                    <div class="vt360-atrium-edge vt360-atrium-stairs">Tangga</div>
+                                    <div class="vt360-atrium-walkway">
+                                        <span>Koridor keliling</span>
+                                        <div class="vt360-atrium-void">
+                                            <strong>Atrium</strong>
+                                            <span>Bukaan</span>
+                                        </div>
+                                    </div>
+                                @elseif($isClassroomPlan)
+                                    <div class="vt360-atrium-edge vt360-atrium-toilet" style="grid-area: {{ $landmarkPositions['toilet'] }}">Toilet</div>
+                                    <div class="vt360-atrium-edge vt360-atrium-lift" style="grid-area: {{ $landmarkPositions['lift_a'] }}">Lift</div>
+                                    <div class="vt360-classroom-aisle" style="grid-area: {{ $landmarkPositions['corridor'] }}">Koridor</div>
+                                    <div class="vt360-atrium-edge vt360-atrium-lift" style="grid-area: {{ $landmarkPositions['lift_b'] }}">Lift</div>
+                                    <div class="vt360-atrium-edge vt360-atrium-stairs" style="grid-area: {{ $landmarkPositions['stairs'] }}">Tangga</div>
+                                    @foreach(array_diff_key($roomPositions, $roomsByCode->all()) as $code => $position)
+                                        <div class="vt360-atrium-edge vt360-room-no-data" style="grid-area: {{ $position }}">
+                                            <strong>{{ $code }}</strong>
+                                            <span>Jadwal belum tersedia</span>
+                                        </div>
+                                    @endforeach
+                                @endif
+                                @foreach($rooms as $room)
+                                    <button
+                                        type="button"
+                                        class="vt360-room-tile {{ $room['is_busy'] ? 'is-busy' : 'is-free' }}"
+                                        @if($isClassroomPlan) style="grid-area: {{ $roomPositions[$room['code']] }}" @endif
+                                        data-room-code="{{ $room['code'] }}" aria-pressed="{{ $floorKey === $initialFloor && $room['code'] === $initialRoom ? 'true' : 'false' }}">
+                                        <strong>{{ $room['code'] }}</strong>
+                                        <span>{{ $room['status_label'] }}</span>
+                                    </button>
+                                    @if($room['code'] === 'F2.4')
+                                        <div class="vt360-atrium-edge vt360-atrium-room-f23 vt360-room-no-data">
+                                            <strong>F2.3</strong>
+                                            <span>Jadwal belum tersedia</span>
+                                        </div>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </section>
+                        @if(!$loop->last && ! $isClassroomPlan)
+                            <div class="vt360-corridor">Koridor ilustratif</div>
+                        @endif
                     @endforeach
                 </div>
+            @endforeach
+        </section>
+
+        <aside class="vt360-card" id="vt360-info-drawer" aria-labelledby="vt360-info-code">
+            <div class="vt360-detail-head">
+                <small id="vt360-info-wing">{{ $activeFloor['label'] }}</small>
+                <h3 id="vt360-info-code" aria-live="polite">Ruang {{ $initialRoom }}</h3>
             </div>
 
-            <div class="vt360-card" id="vt360-info-drawer">
-                <div class="vt360-detail-head">
-                    <div>
-                        <small id="vt360-info-wing" style="font-weight: 700; color: #194e40;">{{ $activeFloor['label'] }}</small>
-                        <h3 id="vt360-info-code">Pilih Ruangan</h3>
-                    </div>
-                </div>
-
-                <div class="vt360-status-banner is-free" id="vt360-info-status-box">
-                    <strong id="vt360-info-status-label">INFO KORIDOR</strong>
-                    <p id="vt360-info-status-note">Klik salah satu nomor ruang di atas untuk melihat jadwal lengkap hari {{ $days[$day] }}.</p>
-                </div>
-
-                @auth
-                    <form method="POST" action="{{ route('timetable.store') }}" id="vt360-save-form" hidden style="margin-bottom: 12px;">
-                        @csrf
-                        <input type="hidden" name="course_session_id" id="vt360-save-session-id" value="">
-                        <button type="submit" class="vt360-btn-submit" style="width: 100%;">
-                            + Simpan Kelas Ini ke Jadwal Pribadi
-                        </button>
-                    </form>
-                @endauth
-
-                <div>
-                    <h4 style="margin: 0 0 8px; font-size: 13px;">Jadwal Hari {{ $days[$day] }} ({{ $time }} WIB)</h4>
-                    <ul class="vt360-schedule-list" id="vt360-session-list">
-                        <li class="vt360-schedule-item">Silakan pilih kode ruang untuk menampilkan jadwal kuliah.</li>
-                    </ul>
-                </div>
+            <div class="vt360-status-banner is-free" id="vt360-info-status-box">
+                <strong id="vt360-info-status-label">Jadwal ruang</strong>
+                <p id="vt360-info-status-note">Pilih ruang untuk melihat jadwal hari {{ $days[$day] }}.</p>
             </div>
+
+            @auth
+                <form method="POST" action="{{ route('timetable.store') }}" id="vt360-save-form" hidden style="margin-bottom: 12px;">
+                    @csrf
+                    <input type="hidden" name="course_session_id" id="vt360-save-session-id" value="">
+                    <button type="submit" class="button" style="width: 100%;">
+                        Simpan ke jadwal pribadi
+                    </button>
+                </form>
+            @endauth
+
+            <div>
+                <h4 class="vt360-schedule-date">{{ $days[$day] }}, {{ $time }} WIB</h4>
+                <ul class="vt360-schedule-list" id="vt360-session-list">
+                    <li class="vt360-schedule-item">Silakan pilih kode ruang untuk menampilkan jadwal kuliah.</li>
+                </ul>
+            </div>
+            <a class="vt360-tour-link" href="#vt360-stage">Ke tur 360°</a>
         </aside>
     </div>
+
+    <section class="vt360-viewer-box" id="vt360-stage" aria-label="Tur 360°">
+        <div class="vt360-tour-placeholder" id="vt360-tour-placeholder">
+            <div>
+                <h2>Tur 360°</h2>
+                <p id="vt360-tour-status" role="status">Pilih ruang untuk melihat pilihan tur.</p>
+            </div>
+            <button type="button" class="button" id="vt360-open-tour" hidden>Buka tur 360°</button>
+        </div>
+
+        <div class="vt360-viewer-topbar">
+            <div class="vt360-viewer-actions">
+                <button type="button" class="vt360-action-btn" id="vt360-btn-fullscreen">
+                    Layar penuh
+                </button>
+            </div>
+        </div>
+
+        <div class="vt360-bottom-left-watermark">
+            <span>Titik awal tur</span>
+            <strong id="vt360-scene-title">{{ $activeFloor['corridor_title'] }}</strong>
+            <span id="vt360-scene-subtitle">{{ $activeFloor['label'] }}</span>
+        </div>
+
+        <iframe
+            id="vt360-live-iframe"
+            class="vt360-iframe"
+            title="Tur 360°"
+            allow="fullscreen; accelerometer; gyroscope; autoplay"
+            allowfullscreen>
+        </iframe>
+    </section>
 </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const TOUR_DATA = @json($tourFloors);
+    const filters = document.getElementById('vt360-map-filters');
+    const compactFilters = window.matchMedia('(max-width: 680px)');
+    filters.open = !compactFilters.matches;
+    compactFilters.addEventListener('change', (event) => { filters.open = !event.matches; });
 
     let currentFloorKey = document.getElementById('vt360-app').dataset.initialFloor || 'F2';
-    let activeRoomCode = null;
-    let roomStatusFilter = 'all';
-    let currentTourMedia = (TOUR_DATA[currentFloorKey] && TOUR_DATA[currentFloorKey].tour_default_media) || 125;
+    let tourLoadTimer;
 
     const stage = document.getElementById('vt360-stage');
     const liveIframe = document.getElementById('vt360-live-iframe');
+    const tourPlaceholder = document.getElementById('vt360-tour-placeholder');
+    const tourStatus = document.getElementById('vt360-tour-status');
+    const openTour = document.getElementById('vt360-open-tour');
+    const fullscreenButton = document.getElementById('vt360-btn-fullscreen');
     const floorInput = document.getElementById('vt360-floor-input');
+    const roomInput = document.getElementById('vt360-room-input');
 
     const filterBuildingEl = document.getElementById('vt360-filter-building');
     const filterFloorEl = document.getElementById('vt360-filter-floor');
@@ -566,8 +1074,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const sceneSubEl = document.getElementById('vt360-scene-subtitle');
     const freeCountEl = document.getElementById('vt360-free-count');
     const busyCountEl = document.getElementById('vt360-busy-count');
-    const quickTitle = document.getElementById('vt360-quick-title');
-    const quickPills = document.getElementById('vt360-quick-pills');
+    const schematic = document.getElementById('vt360-schematic');
+    const floorLabel = document.getElementById('vt360-map-floor-label');
 
     const infoWing = document.getElementById('vt360-info-wing');
     const infoCode = document.getElementById('vt360-info-code');
@@ -580,29 +1088,59 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const embedBaseUrl = @json(route('floor-map.index', ['embed' => 1]));
 
-    function setTourMediaScene(mediaIndex, customTitle) {
-        const fData = TOUR_DATA[currentFloorKey];
-        if (!fData) return;
-
-        currentTourMedia = mediaIndex || fData.tour_default_media || 1;
-        const targetUrl = `${embedBaseUrl}#media=${currentTourMedia}`;
-
-        if (liveIframe && liveIframe.getAttribute('src') !== targetUrl) {
-            liveIframe.setAttribute('src', targetUrl);
-        }
-
-        sceneTitleEl.textContent = customTitle || fData.corridor_title;
-        sceneSubEl.textContent = fData.label;
+    function closeTour() {
+        clearInterval(tourLoadTimer);
+        stage.classList.remove('is-playing');
+        liveIframe.removeAttribute('src');
+        tourPlaceholder.hidden = false;
     }
+
+    function setTourMediaScene(mediaIndex, title, roomWithoutTour = false) {
+        const fData = TOUR_DATA[currentFloorKey];
+        closeTour();
+        openTour.dataset.media = mediaIndex;
+        openTour.hidden = false;
+        openTour.textContent = roomWithoutTour ? 'Lihat koridor lantai ' + fData.floor : 'Buka tur 360°';
+        tourStatus.textContent = roomWithoutTour
+            ? 'Tur 360° ruangan belum tersedia. Jadwal ruang tetap dapat dilihat.'
+            : title;
+        sceneTitleEl.textContent = title;
+        sceneSubEl.textContent = fData.label;
+        liveIframe.title = 'Tur 360° · ' + title;
+    }
+
+    openTour.addEventListener('click', function () {
+        closeTour();
+        const targetUrl = `${embedBaseUrl}#media=${openTour.dataset.media}`;
+        const deadline = Date.now() + 8000;
+        tourStatus.textContent = 'Memuat tur 360°…';
+        liveIframe.src = targetUrl;
+        tourLoadTimer = setInterval(function () {
+            const frame = liveIframe.contentDocument;
+            const matchesScene = frame?.URL === targetUrl || frame?.URL.startsWith(targetUrl + '&');
+            if (matchesScene && frame.querySelector('#viewer canvas')) {
+                clearInterval(tourLoadTimer);
+                stage.classList.add('is-playing');
+                if (document.activeElement === openTour) fullscreenButton.focus();
+                tourPlaceholder.hidden = true;
+            } else if (Date.now() >= deadline) {
+                closeTour();
+                tourStatus.textContent = 'Tur 360° tidak dapat dimuat. Jadwal ruang tetap dapat dilihat.';
+            }
+        }, 200);
+    });
 
     function syncFiltersAndRooms() {
         const fData = TOUR_DATA[currentFloorKey];
         if (!fData) return;
 
-        if (floorInput) floorInput.value = currentFloorKey;
+        floorInput.value = currentFloorKey;
         freeCountEl.textContent = fData.free_count;
         busyCountEl.textContent = fData.busy_count;
-        quickTitle.textContent = 'Ruangan di ' + fData.label;
+        floorLabel.textContent = fData.label;
+        schematic.querySelectorAll('[data-floor-plan]').forEach(function (plan) {
+            plan.hidden = plan.dataset.floorPlan !== currentFloorKey;
+        });
 
         if (filterBuildingEl) {
             filterBuildingEl.value = fData.building;
@@ -615,7 +1153,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     const opt = document.createElement('option');
                     opt.value = fl.key;
                     opt.selected = (fl.key === currentFloorKey);
-                    opt.textContent = `${fl.label} (${fl.free_count}/${fl.total_rooms} Kosong)`;
+                    opt.textContent = 'Lantai ' + fl.floor;
                     filterFloorEl.appendChild(opt);
                 }
             });
@@ -625,23 +1163,21 @@ document.addEventListener('DOMContentLoaded', function () {
             filterRoomEl.innerHTML = '';
             const defaultOpt = document.createElement('option');
             defaultOpt.value = '';
-            defaultOpt.textContent = `-- Koridor Utama Lantai ${fData.floor} --`;
+            defaultOpt.textContent = 'Koridor lantai ' + fData.floor;
             filterRoomEl.appendChild(defaultOpt);
 
             const roomGroup = document.createElement('optgroup');
-            roomGroup.label = 'Ruang Kuliah';
+            roomGroup.label = 'Ruang kuliah';
             fData.rooms.forEach(function (r) {
-                if (roomStatusFilter === 'free' && r.is_busy) return;
-                if (roomStatusFilter === 'busy' && !r.is_busy) return;
                 const opt = document.createElement('option');
                 opt.value = 'room:' + r.code;
-                opt.textContent = `Ruang ${r.code} (${r.status_label})`;
+                opt.textContent = r.code + ' · ' + r.status_label;
                 roomGroup.appendChild(opt);
             });
             filterRoomEl.appendChild(roomGroup);
 
             const sceneGroup = document.createElement('optgroup');
-            sceneGroup.label = 'Spot 360° Lainnya';
+            sceneGroup.label = 'Titik tur lainnya';
             (fData.tour_scenes || []).forEach(function (sc) {
                 const opt = document.createElement('option');
                 opt.value = `media:${sc.media}:${sc.label}`;
@@ -650,45 +1186,44 @@ document.addEventListener('DOMContentLoaded', function () {
             });
             filterRoomEl.appendChild(sceneGroup);
 
-            if (activeRoomCode) {
-                filterRoomEl.value = 'room:' + activeRoomCode;
+            if (roomInput.value) {
+                filterRoomEl.value = 'room:' + roomInput.value;
             }
         }
-
-        quickPills.innerHTML = '';
-        fData.rooms.forEach(function (r) {
-            if (roomStatusFilter === 'free' && r.is_busy) return;
-            if (roomStatusFilter === 'busy' && !r.is_busy) return;
-
-            const pill = document.createElement('button');
-            pill.type = 'button';
-            pill.className = 'vt360-room-pill ' + (r.is_busy ? 'is-busy' : 'is-free') + (activeRoomCode === r.code ? ' is-selected' : '');
-            pill.innerHTML = `<strong>${r.code}</strong><span>${r.is_busy ? 'Terpakai' : 'Kosong'}</span>`;
-            pill.addEventListener('click', function () {
-                selectRoom(r.code);
-            });
-            quickPills.appendChild(pill);
-        });
     }
+
+    schematic.addEventListener('click', function (event) {
+        const tile = event.target.closest('[data-room-code]');
+        if (tile) selectRoom(tile.dataset.roomCode);
+    });
 
     function selectRoom(roomCode) {
         const fData = TOUR_DATA[currentFloorKey];
         const room = fData.rooms.find(r => r.code === roomCode);
         if (!room) return;
 
-        activeRoomCode = room.code;
-        if (filterRoomEl) {
-            filterRoomEl.value = 'room:' + room.code;
+        roomInput.value = room.code;
+        filterRoomEl.value = 'room:' + room.code;
+        schematic.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+        const selected = schematic.querySelector(`[data-room-code="${room.code}"]`);
+        selected?.setAttribute('aria-pressed', 'true');
+
+        const scroller = selected?.closest('.vt360-classroom-scroll');
+        if (scroller && scroller.scrollWidth > scroller.clientWidth) {
+            const viewport = scroller.getBoundingClientRect();
+            const tile = selected.getBoundingClientRect();
+            if (tile.left < viewport.left || tile.right > viewport.right) {
+                scroller.scrollLeft += tile.left - viewport.left - (viewport.width - tile.width) / 2;
+            }
         }
 
-        quickPills.querySelectorAll('.vt360-room-pill').forEach(function (btn) {
-            const codeEl = btn.querySelector('strong');
-            btn.classList.toggle('is-selected', codeEl && codeEl.textContent === room.code);
-        });
+        if (room.tour_media === null) {
+            setTourMediaScene(fData.tour_default_media, 'Koridor lantai ' + fData.floor, true);
+        } else {
+            setTourMediaScene(room.tour_media, 'Pratinjau tur · ' + room.code);
+        }
 
-        setTourMediaScene(room.tour_media || fData.tour_default_media, 'Ruang ' + room.code + ' (' + room.status_label + ')');
-
-        infoWing.textContent = fData.label + ' · ' + room.wing;
+        infoWing.textContent = fData.label;
         infoCode.textContent = 'Ruang ' + room.code;
         infoStatusBox.className = 'vt360-status-banner ' + (room.is_busy ? 'is-busy' : 'is-free');
         infoStatusLabel.textContent = room.status_label;
@@ -705,7 +1240,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         sessionListEl.innerHTML = '';
         if (room.sessions.length === 0) {
-            sessionListEl.innerHTML = '<li class="vt360-schedule-item">Tidak ada jadwal kuliah di ruangan ini hari ini.</li>';
+            sessionListEl.innerHTML = '<li class="vt360-schedule-item">Tidak ada jadwal kuliah yang tercatat untuk hari ini.</li>';
         } else {
             room.sessions.forEach(function (s) {
                 const li = document.createElement('li');
@@ -726,7 +1261,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const firstFloor = Object.values(TOUR_DATA).find(fl => fl.building === targetBuilding);
         if (firstFloor) {
             currentFloorKey = firstFloor.key;
-            activeRoomCode = null;
+            roomInput.value = '';
             syncFiltersAndRooms();
             setTourMediaScene(firstFloor.tour_default_media, firstFloor.corridor_title);
             if (firstFloor.rooms.length > 0) {
@@ -738,7 +1273,7 @@ document.addEventListener('DOMContentLoaded', function () {
     filterFloorEl.addEventListener('change', function () {
         if (!TOUR_DATA[this.value]) return;
         currentFloorKey = this.value;
-        activeRoomCode = null;
+        roomInput.value = '';
         const fData = TOUR_DATA[currentFloorKey];
         syncFiltersAndRooms();
         setTourMediaScene(fData.tour_default_media, fData.corridor_title);
@@ -753,7 +1288,6 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!fData) return;
 
         if (!val) {
-            activeRoomCode = null;
             setTourMediaScene(fData.tour_default_media, fData.corridor_title);
             return;
         }
@@ -769,11 +1303,10 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     filterStatusEl.addEventListener('change', function () {
-        roomStatusFilter = this.value;
-        syncFiltersAndRooms();
+        schematic.dataset.highlight = this.value;
     });
 
-    document.getElementById('vt360-btn-fullscreen').addEventListener('click', function () {
+    fullscreenButton.addEventListener('click', function () {
         if (!document.fullscreenElement) {
             stage.requestFullscreen().catch(function () {});
         } else {
@@ -782,10 +1315,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     syncFiltersAndRooms();
-    const initialFloorData = TOUR_DATA[currentFloorKey];
-    if (initialFloorData && initialFloorData.rooms.length > 0) {
-        selectRoom(initialFloorData.rooms[0].code);
-    }
+    selectRoom(roomInput.value);
 });
 </script>
 @endsection
