@@ -115,7 +115,7 @@ class FloorMapTest extends TestCase
         $plan = '//*[@data-floor-plan="F4"]//div[@class="vt360-classroom-plan"]';
 
         $this->assertSame(12, $xpath->query($plan.'/button')->length);
-        $this->assertSame(5, $xpath->query($plan.'/div')->length);
+        $this->assertSame(2, $xpath->query($plan.'/div[@data-aisle]')->length);
         $this->assertSame(3, $xpath->query($plan.'/button[starts-with(@style, "grid-area: 7 / ") and contains(@style, " / 12 / ")]')->length);
         $this->assertSame(1, $xpath->query($plan.'/button[@data-room-code="F4.9" and @style="grid-area: 7 / 2 / 11 / 6"]')->length);
         $this->assertSame(3, $xpath->query($plan.'/button[starts-with(@style, "grid-area: 12 / ") and contains(@style, " / 17 / ")]')->length);

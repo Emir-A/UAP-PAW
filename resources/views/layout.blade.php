@@ -133,7 +133,7 @@
         </div>
         @endif
 
-        @unless(request()->routeIs('login', 'register'))
+        @unless(request()->routeIs('login', 'register', 'floor-map.index'))
         <header class="page-heading">
             <h1>@yield('heading', 'Beranda')</h1>
 

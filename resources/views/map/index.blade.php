@@ -1,12 +1,6 @@
 @extends('layout')
 
 @section('title', 'Denah lantai')
-@section('heading', 'Denah ruang FILKOM')
-
-@section('description')
-    Cari ruang berdasarkan gedung dan lantai, lalu pilih ruang untuk melihat jadwalnya.
-@endsection
-
 @section('content')
 @php
     $days = [
@@ -22,25 +16,12 @@
 @endphp
 
 <style>
-    .page-heading h1,
-    .vt360-page h2 {
-        font-family: Georgia, "Times New Roman", serif;
-        font-weight: 500;
+    #main-content {
+        padding-top: 16px;
     }
 
-    .page-heading h1 {
-        font-size: clamp(28px, 3vw, 40px);
-        line-height: 1.15;
-    }
-
-    .page-heading p {
-        max-width: 64ch;
-        margin-bottom: 0;
-    }
-
-    .vt360-page h2 {
-        font-size: clamp(24px, 3vw, 30px);
-        line-height: 1.2;
+    .vt360-page :is(h1, h2) {
+        font: 500 clamp(24px, 3vw, 30px)/1.2 Georgia, "Times New Roman", serif;
     }
 
     .vt360-page {
@@ -353,22 +334,24 @@
         min-width: 0;
     }
 
-    .vt360-schematic h2 {
+    .vt360-schematic h1 {
         margin: 0;
     }
 
     .vt360-schematic-note {
-        margin: 4px 0 16px;
+        margin: 4px 0 8px;
         color: var(--muted);
         font-size: 14px;
     }
 
     .vt360-schematic-floor {
+        --plan-gap: 4px;
+        --plan-border: #a49a85;
+        --plan-corridor: #e8dfca;
         container-type: inline-size;
     }
 
     .vt360-atrium-plan {
-        --plan-gap: 4px;
         display: grid;
         grid-template-columns: minmax(44px, 1.2fr) repeat(6, minmax(0, 1fr)) minmax(48px, 1.4fr);
         grid-template-rows: minmax(56px, auto) repeat(6, minmax(24px, auto)) minmax(56px, auto);
@@ -386,7 +369,7 @@
 
     .vt360-atrium-edge,
     .vt360-atrium-walkway {
-        border: 1px solid #a49a85;
+        border: 1px solid var(--plan-border);
         color: #514b3e;
         text-align: center;
         font-size: clamp(11px, 2.2vw, 13px);
@@ -426,7 +409,7 @@
         z-index: 1;
         margin-inline-end: calc(-1px - var(--plan-gap));
         border-inline-end: 0;
-        background: #e8dfca;
+        background: var(--plan-corridor);
     }
 
     .vt360-atrium-room-f23 {
@@ -452,7 +435,7 @@
         align-items: center;
         min-height: clamp(168px, 25vw, 228px);
         padding: 4px;
-        background: #e8dfca;
+        background: var(--plan-corridor);
     }
 
     .vt360-atrium-void {
@@ -498,7 +481,7 @@
         }
     }
 
-    @container (width < 408px) {
+    @container (width < 442px) {
         [data-floor-plan="F4"] .vt360-scroll-hint {
             display: block;
         }
@@ -512,34 +495,20 @@
 
     .vt360-classroom-plan {
         display: grid;
+        width: 100%;
         min-width: 588px;
         aspect-ratio: 21 / 16;
         grid-template: repeat(32, minmax(0, 1fr)) / repeat(42, minmax(0, 1fr));
-        isolation: isolate;
     }
 
-    .vt360-classroom-plan::before {
-        content: "";
-        grid-area: 1 / 1 / -1 / -1;
-        z-index: -1;
-        border: 1px solid #b8b2a4;
-        background: #eeece3;
+    .vt360-classroom-plan > :is(.vt360-room-tile, .vt360-atrium-edge) {
+        margin: calc(var(--plan-gap) / 2);
     }
 
     .vt360-classroom-plan .vt360-room-tile {
-        min-width: 0;
         min-height: 0;
-        padding: 2px;
-        border-radius: 0;
-        text-align: center;
-    }
-
-    .vt360-classroom-plan .vt360-room-tile strong {
-        font-size: 14px;
-    }
-
-    .vt360-classroom-plan .vt360-room-tile span {
-        font-size: 11px;
+        padding-block: 0;
+        line-height: 1.15;
     }
 
     .vt360-classroom-plan .vt360-room-tile:focus-visible {
@@ -547,16 +516,27 @@
     }
 
     [data-floor-plan="F4"] .vt360-classroom-plan {
-        min-width: 408px;
+        min-width: 442px;
         aspect-ratio: 34 / 25;
         grid-template: repeat(25, minmax(0, 1fr)) / repeat(34, minmax(0, 1fr));
     }
 
-    .vt360-classroom-aisle {
-        align-self: center;
-        text-align: center;
-        color: #514b3e;
-        font-size: 12px;
+    .vt360-classroom-plan > .vt360-classroom-aisle {
+        margin: 0;
+        padding-block: 0;
+        background: var(--plan-corridor);
+    }
+
+    .vt360-classroom-aisle[data-aisle="left"] {
+        z-index: 1;
+        margin-inline: calc(var(--plan-gap) / 2) -1px;
+        border-inline-end: 0;
+    }
+
+    .vt360-classroom-aisle:is([data-aisle="upper"], [data-aisle="lower"]) {
+        z-index: 1;
+        margin-inline: -1px calc(var(--plan-gap) / 2);
+        border-inline-start: 0;
     }
 
     .vt360-room-grid {
@@ -564,8 +544,8 @@
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr));
         gap: 8px;
         padding: 8px;
-        border: 1px solid #a49a85;
-        background: #e0d9c8;
+        border: 1px solid var(--plan-border);
+        background: var(--plan-corridor);
     }
 
     .vt360-room-tile {
@@ -573,12 +553,14 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
+        min-width: 0;
         min-height: 60px;
-        padding: 4px;
+        padding: 4px 2px;
         border: 1px solid #958873;
         border-radius: 3px;
         font: inherit;
         line-height: 1.35;
+        text-align: center;
         cursor: pointer;
     }
 
@@ -589,15 +571,6 @@
 
     .vt360-room-tile span {
         font-size: 12px;
-    }
-
-    .vt360-atrium-plan .vt360-room-tile {
-        min-width: 0;
-        padding-inline: 2px;
-        text-align: center;
-    }
-
-    .vt360-atrium-plan .vt360-room-tile span {
         overflow-wrap: anywhere;
     }
 
@@ -669,8 +642,11 @@
     }
 
     @media (max-width: 600px) {
-        .vt360-atrium-plan {
+        .vt360-schematic-floor {
             --plan-gap: 3px;
+        }
+
+        .vt360-atrium-plan {
             grid-template-columns: minmax(44px, 1.2fr) repeat(6, minmax(0, 1fr)) minmax(54px, 1.4fr);
         }
 
@@ -753,88 +729,134 @@
         font-weight: 600;
         font-variant-numeric: tabular-nums;
     }
+
+    @media (min-width: 1040px) {
+        .vt360-map-filters {
+            padding: 12px 16px;
+        }
+
+        .vt360-filter-controls {
+            display: grid;
+            grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+            align-items: start;
+            gap: 12px;
+        }
+
+        .vt360-time-row {
+            display: grid;
+            gap: 8px;
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+
+        .vt360-classroom-plan {
+            max-height: clamp(384px, calc(100dvh - 404px), 544px);
+        }
+
+        .vt360-classroom-plan .vt360-room-tile strong {
+            font-size: 14px;
+        }
+
+        .vt360-classroom-plan .vt360-room-tile span {
+            font-size: 11px;
+        }
+
+        .vt360-classroom-plan .vt360-room-no-data {
+            padding-block: 0;
+            gap: 0;
+            line-height: 1.15;
+        }
+
+        .vt360-schedule-list {
+            max-height: clamp(128px, calc(100dvh - 480px), 448px);
+            overflow-y: auto;
+        }
+    }
 </style>
 
 <div class="vt360-page" id="vt360-app" data-initial-floor="{{ $initialFloor }}">
 
     <details class="vt360-card vt360-map-filters" id="vt360-map-filters" open>
         <summary>Pilihan gedung, lantai, dan waktu</summary>
-        <div class="vt360-filter-grid">
-            <div class="vt360-field">
-                <label for="vt360-filter-building">Gedung</label>
-                <select id="vt360-filter-building">
-                    <option value="F" @selected($activeFloor['building'] === 'F')>Gedung F</option>
-                    <option value="G" @selected($activeFloor['building'] === 'G')>Gedung G</option>
-                </select>
-            </div>
-
-            <div class="vt360-field">
-                <label for="vt360-filter-floor">Lantai</label>
-                <select id="vt360-filter-floor">
-                    @foreach(collect($tourFloors)->where('building', $activeFloor['building']) as $fKey => $fData)
-                        <option value="{{ $fKey }}" @selected($fKey === $initialFloor)>
-                            Lantai {{ $fData['floor'] }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="vt360-field">
-                <label for="vt360-filter-room">Ruang atau titik tur</label>
-                <select id="vt360-filter-room">
-                    <option value="">Koridor lantai {{ $activeFloor['floor'] }}</option>
-                    <optgroup label="Ruang kuliah">
-                        @foreach($activeFloor['rooms'] as $r)
-                            <option value="room:{{ $r['code'] }}" @selected($r['code'] === $initialRoom)>
-                                {{ $r['code'] }} · {{ $r['status_label'] }}
-                            </option>
-                        @endforeach
-                    </optgroup>
-                    <optgroup label="Titik tur lainnya">
-                        @foreach($activeFloor['tour_scenes'] as $sc)
-                            <option value="media:{{ $sc['media'] }}:{{ $sc['label'] }}">
-                                {{ $sc['label'] }}
-                            </option>
-                        @endforeach
-                    </optgroup>
-                </select>
-            </div>
-
-            <div class="vt360-field">
-                <label for="vt360-filter-status">Sorot status</label>
-                <select id="vt360-filter-status">
-                    <option value="all">Semua ruang</option>
-                    <option value="free">Tanpa jadwal</option>
-                    <option value="busy">Terjadwal</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="vt360-time-row">
-            <form method="GET" action="{{ route('floor-map.index') }}" class="vt360-time-form">
-                <input type="hidden" name="floor" id="vt360-floor-input" value="{{ $initialFloor }}">
-                <input type="hidden" name="room" id="vt360-room-input" value="{{ $initialRoom }}">
+        <div class="vt360-filter-controls">
+            <div class="vt360-filter-grid">
+                <div class="vt360-field">
+                    <label for="vt360-filter-building">Gedung</label>
+                    <select id="vt360-filter-building">
+                        <option value="F" @selected($activeFloor['building'] === 'F')>Gedung F</option>
+                        <option value="G" @selected($activeFloor['building'] === 'G')>Gedung G</option>
+                    </select>
+                </div>
 
                 <div class="vt360-field">
-                    <label for="vt-day">Hari</label>
-                    <select id="vt-day" name="day">
-                        @foreach($days as $num => $label)
-                            <option value="{{ $num }}" @selected($day === $num)>{{ $label }}</option>
+                    <label for="vt360-filter-floor">Lantai</label>
+                    <select id="vt360-filter-floor">
+                        @foreach(collect($tourFloors)->where('building', $activeFloor['building']) as $fKey => $fData)
+                            <option value="{{ $fKey }}" @selected($fKey === $initialFloor)>
+                                Lantai {{ $fData['floor'] }}
+                            </option>
                         @endforeach
                     </select>
                 </div>
 
                 <div class="vt360-field">
-                    <label for="vt-time">Waktu (WIB)</label>
-                    <input id="vt-time" type="time" name="time" value="{{ $time }}" required>
+                    <label for="vt360-filter-room">Ruang atau titik tur</label>
+                    <select id="vt360-filter-room">
+                        <option value="">Koridor lantai {{ $activeFloor['floor'] }}</option>
+                        <optgroup label="Ruang kuliah">
+                            @foreach($activeFloor['rooms'] as $r)
+                                <option value="room:{{ $r['code'] }}" @selected($r['code'] === $initialRoom)>
+                                    {{ $r['code'] }} · {{ $r['status_label'] }}
+                                </option>
+                            @endforeach
+                        </optgroup>
+                        <optgroup label="Titik tur lainnya">
+                            @foreach($activeFloor['tour_scenes'] as $sc)
+                                <option value="media:{{ $sc['media'] }}:{{ $sc['label'] }}">
+                                    {{ $sc['label'] }}
+                                </option>
+                            @endforeach
+                        </optgroup>
+                    </select>
                 </div>
 
-                <button type="submit" class="button">Cek jadwal</button>
-            </form>
+                <div class="vt360-field">
+                    <label for="vt360-filter-status">Sorot status</label>
+                    <select id="vt360-filter-status">
+                        <option value="all">Semua ruang</option>
+                        <option value="free">Tanpa jadwal</option>
+                        <option value="busy">Terjadwal</option>
+                    </select>
+                </div>
+            </div>
 
-            <div class="vt360-summary-badges">
-                <span class="vt360-badge-free"><b id="vt360-free-count">{{ $activeFloor['free_count'] }}</b> tanpa jadwal</span>
-                <span class="vt360-badge-busy"><b id="vt360-busy-count">{{ $activeFloor['busy_count'] }}</b> terjadwal</span>
+            <div class="vt360-time-row">
+                <form method="GET" action="{{ route('floor-map.index') }}" class="vt360-time-form">
+                    <input type="hidden" name="floor" id="vt360-floor-input" value="{{ $initialFloor }}">
+                    <input type="hidden" name="room" id="vt360-room-input" value="{{ $initialRoom }}">
+
+                    <div class="vt360-field">
+                        <label for="vt-day">Hari</label>
+                        <select id="vt-day" name="day">
+                            @foreach($days as $num => $label)
+                                <option value="{{ $num }}" @selected($day === $num)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="vt360-field">
+                        <label for="vt-time">Waktu (WIB)</label>
+                        <input id="vt-time" type="time" name="time" value="{{ $time }}" required>
+                    </div>
+
+                    <button type="submit" class="button">Cek jadwal</button>
+                </form>
+
+                <div class="vt360-summary-badges">
+                    <span class="vt360-badge-free"><b id="vt360-free-count">{{ $activeFloor['free_count'] }}</b> tanpa jadwal</span>
+                    <span class="vt360-badge-busy"><b id="vt360-busy-count">{{ $activeFloor['busy_count'] }}</b> terjadwal</span>
+                </div>
             </div>
         </div>
     </details>
@@ -842,7 +864,7 @@
     <div class="vt360-main-layout">
 
         <section class="vt360-card vt360-schematic" id="vt360-schematic" aria-labelledby="vt360-map-floor-label">
-            <h2 id="vt360-map-floor-label">{{ $activeFloor['label'] }}</h2>
+            <h1 id="vt360-map-floor-label">{{ $activeFloor['label'] }}</h1>
             <p class="vt360-schematic-note">Denah skematis · Posisi ruang perkiraan, tidak berskala</p>
             @foreach($tourFloors as $floorKey => $floor)
                 <div class="vt360-schematic-floor" data-floor-plan="{{ $floorKey }}" @if($floorKey !== $initialFloor) hidden @endif>
@@ -891,15 +913,22 @@
                             $landmarkPositions = $floorKey === 'F3' ? [
                                 'toilet' => '8 / 15 / 12 / 19',
                                 'lift_a' => '12 / 15 / 16 / 19',
-                                'corridor' => '16 / 3 / 18 / 19',
                                 'lift_b' => '18 / 15 / 22 / 19',
                                 'stairs' => '22 / 15 / 26 / 19',
                             ] : [
                                 'toilet' => '3 / 14 / 7 / 18',
                                 'lift_a' => '7 / 14 / 11 / 18',
-                                'corridor' => '11 / 2 / 13 / 18',
                                 'lift_b' => '13 / 14 / 17 / 18',
                                 'stairs' => '17 / 14 / 21 / 18',
+                            ];
+                            $corridorPositions = $floorKey === 'F3' ? [
+                                'left' => '16 / 3 / 18 / 19',
+                                'spine' => '10 / 19 / 24 / 21',
+                                'upper' => '10 / 21 / 12 / 41',
+                                'lower' => '22 / 21 / 24 / 41',
+                            ] : [
+                                'left' => '11 / 2 / 13 / 18',
+                                'spine' => '5 / 18 / 19 / 20',
                             ];
 
                             $roomsByCode = collect($floor['rooms'])->keyBy('code');
@@ -945,7 +974,9 @@
                                 @elseif($isClassroomPlan)
                                     <div class="vt360-atrium-edge vt360-atrium-toilet" style="grid-area: {{ $landmarkPositions['toilet'] }}">Toilet</div>
                                     <div class="vt360-atrium-edge vt360-atrium-lift" style="grid-area: {{ $landmarkPositions['lift_a'] }}">Lift</div>
-                                    <div class="vt360-classroom-aisle" style="grid-area: {{ $landmarkPositions['corridor'] }}">Koridor</div>
+                                    @foreach($corridorPositions as $segment => $position)
+                                        <div class="vt360-atrium-edge vt360-classroom-aisle" data-aisle="{{ $segment }}" style="grid-area: {{ $position }}">{{ $segment === 'left' ? 'Koridor' : '' }}</div>
+                                    @endforeach
                                     <div class="vt360-atrium-edge vt360-atrium-lift" style="grid-area: {{ $landmarkPositions['lift_b'] }}">Lift</div>
                                     <div class="vt360-atrium-edge vt360-atrium-stairs" style="grid-area: {{ $landmarkPositions['stairs'] }}">Tangga</div>
                                     @foreach(array_diff_key($roomPositions, $roomsByCode->all()) as $code => $position)
@@ -1004,7 +1035,7 @@
 
             <div>
                 <h4 class="vt360-schedule-date">{{ $days[$day] }}, {{ $time }} WIB</h4>
-                <ul class="vt360-schedule-list" id="vt360-session-list">
+                <ul class="vt360-schedule-list" id="vt360-session-list" tabindex="0" aria-label="Jadwal ruang">
                     <li class="vt360-schedule-item">Silakan pilih kode ruang untuk menampilkan jadwal kuliah.</li>
                 </ul>
             </div>
